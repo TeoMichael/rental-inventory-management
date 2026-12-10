@@ -18,19 +18,27 @@ export type Activity = {
   icon: LucideIcon;
 };
 
-export function recentActivity(data: WorkspaceData): Activity[] {
+type Translate = (
+  text: string,
+  variables?: Record<string, string | number>,
+) => string;
+
+export function recentActivity(
+  data: WorkspaceData,
+  t: Translate = (text) => text,
+): Activity[] {
   const propertyName = (id: string) =>
     data.properties.find((property) => property.id === id)?.name ??
-    "Previous property";
+    t("Previous property");
   const entries: Activity[] = [
     ...data.properties.map((property) => ({
       id: `property-${property.id}`,
       date: property.updatedAt,
       title: property.archived
-        ? "Property archived"
+        ? t("Property archived")
         : property.updatedAt !== property.createdAt
-          ? "Property updated"
-          : "Property added",
+          ? t("Property updated")
+          : t("Property added"),
       detail: property.name,
       href: property.archived
         ? "/properties"
@@ -41,10 +49,10 @@ export function recentActivity(data: WorkspaceData): Activity[] {
       id: `item-${item.id}`,
       date: item.updatedAt,
       title: item.archived
-        ? "Item archived"
+        ? t("Item archived")
         : item.updatedAt !== item.createdAt
-          ? "Inventory item updated"
-          : "Inventory item added",
+          ? t("Inventory item updated")
+          : t("Inventory item added"),
       detail: `${item.name} · ${propertyName(item.propertyId)}`,
       href: "/inventory",
       icon: Package,
@@ -54,9 +62,9 @@ export function recentActivity(data: WorkspaceData): Activity[] {
       date: tenancy.updatedAt,
       title:
         tenancy.updatedAt !== tenancy.createdAt
-          ? "Tenancy updated"
-          : "Tenancy added",
-      detail: `${tenancy.tenantName} · ${tenancy.status}`,
+          ? t("Tenancy updated")
+          : t("Tenancy added"),
+      detail: `${tenancy.tenantName} · ${t(tenancy.status)}`,
       href: "/tenancies",
       icon: Users,
     })),
@@ -65,9 +73,9 @@ export function recentActivity(data: WorkspaceData): Activity[] {
       date: inspection.inspectedAt,
       title:
         inspection.type === "check-in"
-          ? "Check-in recorded"
-          : "Check-out recorded",
-      detail: `${propertyName(inspection.propertyId)} · ${inspection.itemCount} items`,
+          ? t("Check-in recorded")
+          : t("Check-out recorded"),
+      detail: `${propertyName(inspection.propertyId)} · ${t("{count} items", { count: inspection.itemCount })}`,
       href: "/inspections",
       icon: ClipboardCheck,
     })),
@@ -76,7 +84,7 @@ export function recentActivity(data: WorkspaceData): Activity[] {
       .map((inspection) => ({
         id: `confirmation-${inspection.id}`,
         date: inspection.confirmedAt ?? inspection.inspectedAt,
-        title: "Tenant confirmed check-in",
+        title: t("Tenant confirmed check-in"),
         detail: propertyName(inspection.propertyId),
         href: "/inspections",
         icon: CheckCircle2,
@@ -86,9 +94,9 @@ export function recentActivity(data: WorkspaceData): Activity[] {
       date: report.updatedAt,
       title:
         report.updatedAt !== report.createdAt
-          ? "Damage report updated"
-          : "Damage reported",
-      detail: `${report.itemName} · ${report.status}`,
+          ? t("Damage report updated")
+          : t("Damage reported"),
+      detail: `${report.itemName} · ${t(report.status)}`,
       href: "/damage",
       icon: Wrench,
     })),

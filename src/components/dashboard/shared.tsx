@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import type { Activity } from "./activity";
+import { useI18n } from "@/lib/i18n";
 
 export function Stat({
   title,
@@ -50,13 +51,17 @@ export function ActivityList({
   entries: Activity[];
   loading: boolean;
 }) {
+  const { t } = useI18n();
   if (loading)
-    return <p className="text-muted text-sm py-5">Loading recent activity…</p>;
+    return (
+      <p className="text-muted text-sm py-5">{t("Loading recent activity…")}</p>
+    );
   if (!entries.length)
     return (
       <p className="text-muted text-sm py-5">
-        Your saved properties, inventory, and handovers will appear here as you
-        build your workspace.
+        {t(
+          "Your saved properties, inventory, and handovers will appear here as you build your workspace.",
+        )}
       </p>
     );
   return (

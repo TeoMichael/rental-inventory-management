@@ -199,12 +199,7 @@ export function subscribeWorkspace(
       watch(key, "ownerId", profile.id);
   } else {
     const email = normalizeEmail(profile.email);
-    for (const key of [
-      "tenancies",
-      "inspections",
-      "inspectionItems",
-      "damageReports",
-    ] as const)
+    for (const key of ["tenancies", "inspections", "damageReports"] as const)
       watch(key, "tenantEmail", email);
   }
   return () => {

@@ -9,8 +9,10 @@ import type { Inspection } from "@/lib/types";
 import { InspectionForm } from "./inspections/form";
 import { InspectionDetail } from "./inspections/detail";
 import { Comparison } from "./inspections/comparison";
+import { useI18n } from "@/lib/i18n";
 
 export default function InspectionsView() {
+  const { t } = useI18n();
   const { profile, data } = useWorkspace();
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<Inspection | null>(null);
@@ -43,13 +45,15 @@ export default function InspectionsView() {
   return (
     <>
       <PageHeading
-        eyebrow="A RECORD YOU CAN RELY ON"
-        title="Inspections"
-        description="Record each handover, confirm check-in, and compare item conditions over time."
+        eyebrow={t("A RECORD YOU CAN RELY ON")}
+        title={t("Inspections")}
+        description={t(
+          "Record each handover, confirm check-in, and compare item conditions over time.",
+        )}
         action={
           landlord && (
             <Button onClick={() => setCreating(true)} disabled={!canCreate}>
-              <Plus size={17} /> New inspection
+              <Plus size={17} /> {t("New inspection")}
             </Button>
           )
         }
@@ -58,10 +62,13 @@ export default function InspectionsView() {
         <div className="flex gap-3 items-start">
           <ClipboardCheck size={23} className="text-teal-600 mt-1 shrink-0" />
           <div>
-            <h2 className="font-semibold">Historical records stay intact</h2>
+            <h2 className="font-semibold">
+              {t("Historical records stay intact")}
+            </h2>
             <p className="text-muted text-sm mt-1">
-              Each inspection keeps its own item names, conditions, notes, and
-              photos.
+              {t(
+                "Each inspection keeps its own item names, conditions, notes, and photos.",
+              )}
             </p>
           </div>
         </div>
@@ -70,52 +77,54 @@ export default function InspectionsView() {
             variant="secondary"
             onClick={() => setComparing(tenancyId || tenancies[0].id)}
           >
-            <ArrowLeftRight size={16} /> Compare handovers
+            <ArrowLeftRight size={16} /> {t("Compare handovers")}
           </Button>
         )}
       </div>
       <div className="filter-bar">
         <select
           className="input sm:max-w-96"
-          aria-label="Filter inspection tenancy"
+          aria-label={t("Filter inspection tenancy")}
           value={tenancyId}
           onChange={(event) => setTenancyId(event.target.value)}
         >
-          <option value="">All tenancies</option>
+          <option value="">{t("All tenancies")}</option>
           {tenancies.map((tenancy) => (
             <option key={tenancy.id} value={tenancy.id}>
               {tenancy.tenantName} ·{" "}
               {data.properties.find(
                 (property) => property.id === tenancy.propertyId,
-              )?.name ?? "Previous property"}{" "}
+              )?.name ?? t("Previous property")}{" "}
               · {formatDate(tenancy.startDate)}
             </option>
           ))}
         </select>
         <select
           className="input sm:max-w-52"
-          aria-label="Filter inspection type"
+          aria-label={t("Filter inspection type")}
           value={type}
           onChange={(event) => setType(event.target.value)}
         >
-          <option value="">Check-in & check-out</option>
-          <option value="check-in">Check-in</option>
-          <option value="check-out">Check-out</option>
+          <option value="">{t("Check-in & check-out")}</option>
+          <option value="check-in">{t("Check-in")}</option>
+          <option value="check-out">{t("Check-out")}</option>
         </select>
       </div>
       {!inspections.length ? (
         <EmptyState
           icon={ClipboardCheck}
-          title="No inspections recorded"
+          title={t("No inspections recorded")}
           description={
             landlord
-              ? "Create a tenancy, then record a check-in inspection from the property inventory."
-              : "Your landlord’s handover records will appear here."
+              ? t(
+                  "Create a tenancy, then record a check-in inspection from the property inventory.",
+                )
+              : t("Your landlord’s handover records will appear here.")
           }
           action={
             landlord && (
               <Button onClick={() => setCreating(true)} disabled={!canCreate}>
-                Create inspection
+                {t("Create inspection")}
               </Button>
             )
           }
@@ -135,20 +144,22 @@ export default function InspectionsView() {
                   <Badge
                     tone={inspection.type === "check-in" ? "blue" : "neutral"}
                   >
-                    {inspection.type === "check-in" ? "Check-in" : "Check-out"}
+                    {inspection.type === "check-in"
+                      ? t("Check-in")
+                      : t("Check-out")}
                   </Badge>
                 </div>
                 <h2 className="font-semibold text-lg">
                   {data.properties.find(
                     (property) => property.id === inspection.propertyId,
-                  )?.name ?? "Previous property"}
+                  )?.name ?? t("Previous property")}
                 </h2>
                 <p className="text-muted text-sm mt-1">
                   {tenancy?.tenantName ?? inspection.tenantEmail}
                 </p>
                 <p className="text-muted text-sm mt-4">
                   {formatDate(inspection.inspectedAt)} · {inspection.itemCount}{" "}
-                  recorded items
+                  {t("recorded items")}
                 </p>
                 <div className="mt-3 mb-5">
                   <Badge
@@ -161,10 +172,10 @@ export default function InspectionsView() {
                     }
                   >
                     {inspection.confirmed
-                      ? "Tenant confirmed"
+                      ? t("Tenant confirmed")
                       : inspection.type === "check-in"
-                        ? "Awaiting confirmation"
-                        : "Recorded"}
+                        ? t("Awaiting confirmation")
+                        : t("Recorded")}
                   </Badge>
                 </div>
                 <div className="mt-auto flex flex-wrap gap-2">
@@ -172,13 +183,13 @@ export default function InspectionsView() {
                     variant="secondary"
                     onClick={() => setSelected(inspection)}
                   >
-                    View record
+                    {t("View record")}
                   </Button>
                   <Button
                     variant="ghost"
                     onClick={() => setComparing(inspection.tenancyId)}
                   >
-                    Compare
+                    {t("Compare")}
                   </Button>
                 </div>
               </article>

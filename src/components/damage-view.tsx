@@ -22,6 +22,7 @@ import {
   type DamageReport,
   type DamageStatus,
 } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
 
 const statusTone = (status: DamageStatus) =>
   status === "Resolved"
@@ -33,6 +34,7 @@ const statusTone = (status: DamageStatus) =>
         : "amber";
 
 export default function DamageView() {
+  const { t } = useI18n();
   const { profile, data } = useWorkspace();
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
@@ -61,36 +63,40 @@ export default function DamageView() {
   return (
     <>
       <PageHeading
-        eyebrow="CARE FOR YOUR PROPERTY"
-        title="Damage reports"
+        eyebrow={t("CARE FOR YOUR PROPERTY")}
+        title={t("Damage reports")}
         description={
           landlord
-            ? "Track reported issues from the first notification to a completed repair."
-            : "Let your landlord know when something needs attention, with photos and a clear description."
+            ? t(
+                "Track reported issues from the first notification to a completed repair.",
+              )
+            : t(
+                "Let your landlord know when something needs attention, with photos and a clear description.",
+              )
         }
         action={
           !landlord && (
             <Button onClick={() => setCreating(true)} disabled={!canReport}>
-              <Plus size={17} /> Report damage
+              <Plus size={17} /> {t("Report damage")}
             </Button>
           )
         }
       />
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <div className="stat-card">
-          <span className="text-muted">Open reports</span>
+          <span className="text-muted">{t("Open reports")}</span>
           <strong className="block text-3xl mt-2">
             {reports.filter((report) => report.status !== "Resolved").length}
           </strong>
         </div>
         <div className="stat-card">
-          <span className="text-muted">Being repaired</span>
+          <span className="text-muted">{t("Being repaired")}</span>
           <strong className="block text-3xl mt-2">
             {reports.filter((report) => report.status === "Repairing").length}
           </strong>
         </div>
         <div className="stat-card">
-          <span className="text-muted">Resolved</span>
+          <span className="text-muted">{t("Resolved")}</span>
           <strong className="block text-3xl mt-2">
             {reports.filter((report) => report.status === "Resolved").length}
           </strong>
@@ -101,30 +107,32 @@ export default function DamageView() {
           <Search size={17} className="absolute left-3 top-3 text-slate-400" />
           <input
             className="input pl-10"
-            aria-label="Search damage reports"
-            placeholder="Search item or issue…"
+            aria-label={t("Search damage reports")}
+            placeholder={t("Search item or issue…")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
         <select
           className="input sm:max-w-48"
-          aria-label="Filter damage status"
+          aria-label={t("Filter damage status")}
           value={status}
           onChange={(event) => setStatus(event.target.value)}
         >
-          <option value="">All statuses</option>
+          <option value="">{t("All statuses")}</option>
           {DAMAGE_STATUSES.map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {t(value)}
+            </option>
           ))}
         </select>
         <select
           className="input sm:max-w-56"
-          aria-label="Filter damage property"
+          aria-label={t("Filter damage property")}
           value={propertyId}
           onChange={(event) => setPropertyId(event.target.value)}
         >
-          <option value="">All properties</option>
+          <option value="">{t("All properties")}</option>
           {data.properties.map((property) => (
             <option value={property.id} key={property.id}>
               {property.name}
@@ -136,21 +144,31 @@ export default function DamageView() {
         <EmptyState
           icon={CircleAlert}
           title={
-            reports.length ? "No reports match" : "Everything is looking good"
+            reports.length
+              ? t("No reports match")
+              : t("Everything is looking good")
           }
           description={
             reports.length
-              ? "Try another search or status filter."
+              ? t("Try another search or status filter.")
               : landlord
-                ? "Damage reports submitted by your tenants will appear here."
+                ? t(
+                    "Damage reports submitted by your tenants will appear here.",
+                  )
                 : canReport
-                  ? "Report an issue as soon as you notice it so your landlord can help."
-                  : "You can submit a report when you have an active tenancy."
+                  ? t(
+                      "Report an issue as soon as you notice it so your landlord can help.",
+                    )
+                  : t(
+                      "You can submit a report when you have an active tenancy.",
+                    )
           }
           action={
             !landlord &&
             canReport && (
-              <Button onClick={() => setCreating(true)}>Report damage</Button>
+              <Button onClick={() => setCreating(true)}>
+                {t("Report damage")}
+              </Button>
             )
           }
         />
@@ -162,13 +180,15 @@ export default function DamageView() {
                 <span className="rounded-xl bg-orange-50 text-orange-700 p-3">
                   <CircleAlert size={22} />
                 </span>
-                <Badge tone={statusTone(report.status)}>{report.status}</Badge>
+                <Badge tone={statusTone(report.status)}>
+                  {t(report.status)}
+                </Badge>
               </div>
               <h2 className="font-semibold text-lg">{report.itemName}</h2>
               <p className="text-muted text-sm mt-1">
                 {data.properties.find(
                   (property) => property.id === report.propertyId,
-                )?.name ?? "Previous property"}
+                )?.name ?? t("Previous property")}
               </p>
               <p className="text-sm line-clamp-3 mt-4 whitespace-pre-wrap">
                 {report.description}
@@ -176,7 +196,9 @@ export default function DamageView() {
               {report.photos[0] && (
                 <img
                   src={report.photos[0].url}
-                  alt={`Damage reported on ${report.itemName}`}
+                  alt={t("Damage reported on {name}", {
+                    name: report.itemName,
+                  })}
                   loading="lazy"
                   className="rounded-xl h-36 object-cover mt-4 w-full"
                 />
@@ -186,7 +208,7 @@ export default function DamageView() {
                   {formatDate(report.createdAt)}
                 </span>
                 <Button variant="secondary" onClick={() => setSelected(report)}>
-                  {landlord ? "Manage report" : "View report"}
+                  {landlord ? t("Manage report") : t("View report")}
                 </Button>
               </div>
             </article>
@@ -208,6 +230,7 @@ export default function DamageView() {
 }
 
 function DamageForm({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   const { profile, data, notify } = useWorkspace();
   const tenancies = data.tenancies.filter(
     (tenancy) =>
@@ -264,19 +287,20 @@ function DamageForm({ onClose }: { onClose: () => void }) {
   }
   return (
     <Modal
-      title="Report damage"
+      title={t("Report damage")}
       onClose={() => {
         if (!locked) onClose();
       }}
     >
       <form onSubmit={submit}>
         <p className="text-muted text-sm mb-5">
-          Tell your landlord what happened and add photos to help them assess
-          the issue.
+          {t(
+            "Tell your landlord what happened and add photos to help them assess the issue.",
+          )}
         </p>
         <ErrorMessage message={error} />
         <div className="space-y-5">
-          <Field label="Tenancy">
+          <Field label={t("Tenancy")}>
             <select
               className="input"
               value={input.tenancyId}
@@ -288,13 +312,13 @@ function DamageForm({ onClose }: { onClose: () => void }) {
                 <option value={tenancy.id} key={tenancy.id}>
                   {data.properties.find(
                     (property) => property.id === tenancy.propertyId,
-                  )?.name ?? "Assigned property"}{" "}
+                  )?.name ?? t("Assigned property")}{" "}
                   · {formatDate(tenancy.startDate)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Affected item">
+          <Field label={t("Affected item")}>
             <select
               className="input"
               value={input.itemId}
@@ -307,23 +331,24 @@ function DamageForm({ onClose }: { onClose: () => void }) {
               disabled={busy}
               required
             >
-              <option value="">Choose an inventory item</option>
+              <option value="">{t("Choose an inventory item")}</option>
               {items.map((item) => (
                 <option value={item.id} key={item.id}>
                   {item.name} ·{" "}
                   {data.rooms.find((room) => room.id === item.roomId)?.name ??
-                    "Unassigned room"}
+                    t("Unassigned room")}
                 </option>
               ))}
             </select>
           </Field>
           {!items.length && (
             <p className="text-sm text-amber-800 rounded-xl bg-amber-50 p-3">
-              Your landlord needs to add inventory to this property before you
-              can report an item.
+              {t(
+                "Your landlord needs to add inventory to this property before you can report an item.",
+              )}
             </p>
           )}
-          <Field label="What needs attention?">
+          <Field label={t("What needs attention?")}>
             <textarea
               className="input"
               value={input.description}
@@ -337,11 +362,13 @@ function DamageForm({ onClose }: { onClose: () => void }) {
               maxLength={4000}
               required
               disabled={busy}
-              placeholder="Describe the damage, where it is, and when you noticed it."
+              placeholder={t(
+                "Describe the damage, where it is, and when you noticed it.",
+              )}
             />
           </Field>
           <div className="field">
-            <span>Supporting photos</span>
+            <span>{t("Supporting photos")}</span>
             <PhotoPicker
               propertyId={input.propertyId}
               photos={input.photos}
@@ -351,7 +378,9 @@ function DamageForm({ onClose }: { onClose: () => void }) {
               onBusyChange={setUploadBusy}
               disabled={busy || !input.propertyId}
             />
-            <small>Add a close-up and a wider photo when possible.</small>
+            <small>
+              {t("Add a close-up and a wider photo when possible.")}
+            </small>
           </div>
         </div>
         <div className="form-actions">
@@ -361,14 +390,14 @@ function DamageForm({ onClose }: { onClose: () => void }) {
             disabled={locked}
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button disabled={locked || !items.length}>
             {busy
-              ? "Submitting…"
+              ? t("Submitting…")
               : uploadBusy
-                ? "Uploading photos…"
-                : "Submit report"}
+                ? t("Uploading photos…")
+                : t("Submit report")}
           </Button>
         </div>
       </form>
@@ -383,6 +412,7 @@ function DamageDetail({
   report: DamageReport;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const { profile, data, notify } = useWorkspace();
   const [status, setStatus] = useState(report.status);
   const [notes, setNotes] = useState(report.ownerNotes);
@@ -416,22 +446,22 @@ function DamageDetail({
             <p className="text-muted">
               {data.properties.find(
                 (property) => property.id === report.propertyId,
-              )?.name ?? "Previous property"}
+              )?.name ?? t("Previous property")}
             </p>
             <p className="text-muted text-sm mt-1">
-              Reported {formatDate(report.createdAt)}
+              {t("Reported")} {formatDate(report.createdAt)}
             </p>
           </div>
-          <Badge tone={statusTone(report.status)}>{report.status}</Badge>
+          <Badge tone={statusTone(report.status)}>{t(report.status)}</Badge>
         </div>
         <ErrorMessage message={error} />
-        <h3 className="section-heading mb-2">Reported issue</h3>
+        <h3 className="section-heading mb-2">{t("Reported issue")}</h3>
         <p className="whitespace-pre-wrap text-sm leading-relaxed">
           {report.description}
         </p>
         {landlord && (
           <p className="text-muted text-xs mt-3">
-            Submitted by{" "}
+            {t("Submitted by")}{" "}
             {data.tenancies.find((tenancy) => tenancy.id === report.tenancyId)
               ?.tenantName ?? report.tenantEmail}
           </p>
@@ -444,7 +474,7 @@ function DamageDetail({
                 target="_blank"
                 rel="noreferrer"
                 key={photo.id}
-                aria-label={`Open photo: ${photo.name}`}
+                aria-label={t("Open photo: {name}", { name: photo.name })}
               >
                 <img
                   src={photo.url}
@@ -458,7 +488,7 @@ function DamageDetail({
         )}
         {landlord ? (
           <div className="space-y-5 mt-6 pt-5 border-t border-slate-200">
-            <Field label="Report status">
+            <Field label={t("Report status")}>
               <select
                 className="input"
                 value={status}
@@ -468,11 +498,16 @@ function DamageDetail({
                 disabled={busy}
               >
                 {DAMAGE_STATUSES.map((value) => (
-                  <option key={value}>{value}</option>
+                  <option key={value} value={value}>
+                    {t(value)}
+                  </option>
                 ))}
               </select>
             </Field>
-            <Field label="Owner notes" hint="The tenant can see these notes.">
+            <Field
+              label={t("Owner notes")}
+              hint={t("The tenant can see these notes.")}
+            >
               <textarea
                 className="input"
                 value={notes}
@@ -480,16 +515,20 @@ function DamageDetail({
                 maxLength={4000}
                 rows={4}
                 disabled={busy}
-                placeholder="Add an update, inspection result, or repair plan."
+                placeholder={t(
+                  "Add an update, inspection result, or repair plan.",
+                )}
               />
             </Field>
           </div>
         ) : (
           <div className="rounded-xl bg-slate-50 p-4 mt-6">
-            <h3 className="font-semibold text-sm mb-2">Landlord update</h3>
+            <h3 className="font-semibold text-sm mb-2">
+              {t("Landlord update")}
+            </h3>
             <p className="text-sm whitespace-pre-wrap">
               {report.ownerNotes ||
-                "Your landlord has not added an update yet."}
+                t("Your landlord has not added an update yet.")}
             </p>
           </div>
         )}
@@ -500,10 +539,12 @@ function DamageDetail({
             onClick={onClose}
             disabled={busy}
           >
-            Close
+            {t("Close")}
           </Button>
           {landlord && (
-            <Button disabled={busy}>{busy ? "Saving…" : "Save update"}</Button>
+            <Button disabled={busy}>
+              {busy ? t("Saving…") : t("Save update")}
+            </Button>
           )}
         </div>
       </form>

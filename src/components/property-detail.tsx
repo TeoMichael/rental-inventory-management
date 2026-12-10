@@ -24,7 +24,9 @@ import {
 } from "./ui";
 import { PropertyForm } from "./properties-view";
 import InventoryView from "./inventory-view";
+import { useI18n } from "@/lib/i18n";
 export default function PropertyDetail({ id }: { id: string }) {
+  const { t } = useI18n();
   const { data, profile, loading, notify } = useWorkspace();
   const router = useRouter();
   const [editingProperty, setEditingProperty] = useState(false);
@@ -36,20 +38,22 @@ export default function PropertyDetail({ id }: { id: string }) {
   if (profile.role !== "landlord")
     return (
       <EmptyState
-        title="Access restricted"
-        description="Your assigned inventory is available in the Inventory section."
+        title={t("Access restricted")}
+        description={t(
+          "Your assigned inventory is available in the Inventory section.",
+        )}
       />
     );
   if (!property)
     return loading ? (
-      <p role="status">Loading property…</p>
+      <p role="status">{t("Loading property…")}</p>
     ) : (
       <EmptyState
-        title="Property unavailable"
-        description="It may have been archived, or you do not have access."
+        title={t("Property unavailable")}
+        description={t("It may have been archived, or you do not have access.")}
         action={
           <Link className="button secondary" href="/properties">
-            Back to properties
+            {t("Back to properties")}
           </Link>
         }
       />
@@ -102,14 +106,14 @@ export default function PropertyDetail({ id }: { id: string }) {
     <>
       <Link href="/properties" className="back-link">
         <ArrowLeft size={16} />
-        All properties
+        {t("All properties")}
       </Link>
       <PageHeading
-        eyebrow={property.propertyType.toUpperCase()}
+        eyebrow={t(property.propertyType).toUpperCase()}
         title={property.name}
         description={
           property.description ||
-          "Manage the rooms and inventory in this property."
+          t("Manage the rooms and inventory in this property.")
         }
         action={
           <div className="heading-actions">
@@ -118,11 +122,11 @@ export default function PropertyDetail({ id }: { id: string }) {
               onClick={() => setEditingProperty(true)}
             >
               <Pencil size={16} />
-              Edit property
+              {t("Edit property")}
             </Button>
             <Button
               variant="ghost"
-              aria-label="Delete property"
+              aria-label={t("Delete property")}
               onClick={() => {
                 setRemove("property");
                 setError("");
@@ -135,13 +139,13 @@ export default function PropertyDetail({ id }: { id: string }) {
       />
       <div className="property-address">
         <MapPin size={17} />
-        {property.address || "Add an address in property settings"}
+        {property.address || t("Add an address in property settings")}
       </div>
       <section className="rooms-section">
         <div className="section-heading">
           <div>
-            <h2>Rooms</h2>
-            <p className="text-muted">Give every item a place.</p>
+            <h2>{t("Rooms")}</h2>
+            <p className="text-muted">{t("Give every item a place.")}</p>
           </div>
           <Button
             variant="secondary"
@@ -151,7 +155,7 @@ export default function PropertyDetail({ id }: { id: string }) {
             }}
           >
             <Plus size={17} />
-            Add room
+            {t("Add room")}
           </Button>
         </div>
         {rooms.length ? (
@@ -169,14 +173,14 @@ export default function PropertyDetail({ id }: { id: string }) {
                         (item) => item.roomId === r.id && !item.archived,
                       ).length
                     }{" "}
-                    inventory records
+                    {t("inventory records")}
                   </p>
                   {r.description && <small>{r.description}</small>}
                 </div>
                 <div className="room-actions">
                   <Button
                     variant="ghost"
-                    aria-label={`Edit ${r.name}`}
+                    aria-label={t("Edit {name}", { name: r.name })}
                     onClick={() => {
                       setRoomForm(r);
                       setError("");
@@ -186,7 +190,7 @@ export default function PropertyDetail({ id }: { id: string }) {
                   </Button>
                   <Button
                     variant="ghost"
-                    aria-label={`Delete ${r.name}`}
+                    aria-label={t("Delete {name}", { name: r.name })}
                     onClick={() => {
                       setRemove(r);
                       setError("");
@@ -202,8 +206,10 @@ export default function PropertyDetail({ id }: { id: string }) {
           <div className="card">
             <EmptyState
               icon={DoorOpen}
-              title="Start room by room"
-              description="Add a living room, bedroom, kitchen, or any space you want to document."
+              title={t("Start room by room")}
+              description={t(
+                "Add a living room, bedroom, kitchen, or any space you want to document.",
+              )}
             />
           </div>
         )}
@@ -217,24 +223,24 @@ export default function PropertyDetail({ id }: { id: string }) {
       )}
       {roomForm && (
         <Modal
-          title={roomForm === "new" ? "Add room" : "Edit room"}
+          title={roomForm === "new" ? t("Add room") : t("Edit room")}
           onClose={() => {
             if (!busy) setRoomForm(null);
           }}
         >
           <form onSubmit={submitRoom}>
             <div className="form-grid">
-              <Field label="Room name">
+              <Field label={t("Room name")}>
                 <input
                   className="input"
                   name="name"
-                  placeholder="e.g. Living room"
+                  placeholder={t("e.g. Living room")}
                   defaultValue={roomForm === "new" ? "" : roomForm.name}
                   maxLength={100}
                   required
                 />
               </Field>
-              <Field label="Description">
+              <Field label={t("Description")}>
                 <textarea
                   className="input"
                   name="description"
@@ -252,9 +258,11 @@ export default function PropertyDetail({ id }: { id: string }) {
                 onClick={() => setRoomForm(null)}
                 disabled={busy}
               >
-                Cancel
+                {t("Cancel")}
               </Button>
-              <Button disabled={busy}>{busy ? "Saving…" : "Save room"}</Button>
+              <Button disabled={busy}>
+                {busy ? t("Saving…") : t("Save room")}
+              </Button>
             </div>
           </form>
         </Modal>
@@ -263,8 +271,8 @@ export default function PropertyDetail({ id }: { id: string }) {
         <Modal
           title={
             remove === "property"
-              ? "Remove this property?"
-              : "Remove this room?"
+              ? t("Remove this property?")
+              : t("Remove this room?")
           }
           onClose={() => {
             if (!busy) setRemove(null);
@@ -272,8 +280,12 @@ export default function PropertyDetail({ id }: { id: string }) {
         >
           <p>
             {remove === "property"
-              ? "This property and its live inventory will be hidden. Finish or cancel any active tenancies first. Inspection history is retained."
-              : "Remove the room’s live items first. This room will be archived and past records will remain available."}
+              ? t(
+                  "This property and its live inventory will be hidden. Finish or cancel any active tenancies first. Inspection history is retained.",
+                )
+              : t(
+                  "Remove the room’s live items first. This room will be archived and past records will remain available.",
+                )}
           </p>
           <ErrorMessage message={error} />
           <div className="form-actions">
@@ -282,10 +294,10 @@ export default function PropertyDetail({ id }: { id: string }) {
               disabled={busy}
               onClick={() => setRemove(null)}
             >
-              Cancel
+              {t("Cancel")}
             </Button>
             <Button variant="danger" disabled={busy} onClick={deleteRecord}>
-              {busy ? "Removing…" : "Confirm removal"}
+              {busy ? t("Removing…") : t("Confirm removal")}
             </Button>
           </div>
         </Modal>

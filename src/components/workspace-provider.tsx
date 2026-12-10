@@ -9,6 +9,7 @@ import {
 import { subscribeWorkspace } from "@/lib/repository";
 import { EMPTY_WORKSPACE, type Profile, type WorkspaceData } from "@/lib/types";
 import { friendlyError } from "@/lib/format";
+import { translate } from "@/lib/i18n";
 type Workspace = {
   profile: Profile;
   data: WorkspaceData;
@@ -105,7 +106,7 @@ export function WorkspaceProvider({
       {children}
       {toast && (
         <div className="toast" role="status">
-          {toast}
+          {translate(toast)}
         </div>
       )}
     </Context.Provider>

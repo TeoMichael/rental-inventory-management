@@ -1,10 +1,11 @@
+import { currentLanguage } from "./i18n";
 import type { Condition } from "./types";
 export function formatDate(value?: string | null) {
   if (!value) return "—";
   const date = new Date(value.length === 10 ? `${value}T12:00:00` : value);
   return Number.isNaN(date.getTime())
     ? "—"
-    : new Intl.DateTimeFormat("en", {
+    : new Intl.DateTimeFormat(currentLanguage() === "vi" ? "vi-VN" : "en", {
         month: "short",
         day: "numeric",
         year: "numeric",

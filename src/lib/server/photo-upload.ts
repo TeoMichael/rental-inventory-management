@@ -22,10 +22,57 @@ type Configuration = {
   firestoreBase: string;
 };
 
+// Per-account upload limits protect the free ImageKit storage quota from one
+// account uploading without end. Render Free runs a single instance, so an
+// in-memory counter is enough; it resets when the service restarts or sleeps.
+const RATE_WINDOWS = [
+  { milliseconds: 10 * 60 * 1000, limit: 60 },
+  { milliseconds: 24 * 60 * 60 * 1000, limit: 300 },
+] as const;
+const LONGEST_WINDOW = RATE_WINDOWS[1].milliseconds;
+const uploadTimes = new Map<string, number[]>();
+
+/** Test helper: forget every recorded upload attempt. */
+export function resetUploadRateLimit(): void {
+  uploadTimes.clear();
+}
+
+function recordUploadAttempt(uid: string, now = Date.now()): void {
+  if (uploadTimes.size > 5_000) {
+    for (const [key, times] of uploadTimes)
+      if (!times.length || times[times.length - 1] <= now - LONGEST_WINDOW)
+        uploadTimes.delete(key);
+  }
+  const times = (uploadTimes.get(uid) ?? []).filter(
+    (time) => time > now - LONGEST_WINDOW,
+  );
+  for (const window of RATE_WINDOWS) {
+    const recent = times.filter((time) => time > now - window.milliseconds);
+    if (recent.length >= window.limit) {
+      uploadTimes.set(uid, times);
+      const retryAfter = Math.ceil(
+        (recent[0] + window.milliseconds - now) / 1000,
+      );
+      throw new UploadError(
+        429,
+        window.milliseconds <= 60 * 60 * 1000
+          ? "Too many photos uploaded in a short time. Please wait a few minutes and retry."
+          : "The daily photo upload limit for this account was reached. Please retry tomorrow.",
+        Math.max(1, retryAfter),
+      );
+    }
+  }
+  // Count the attempt before the upload starts so parallel requests cannot
+  // all pass the check at once.
+  times.push(now);
+  uploadTimes.set(uid, times);
+}
+
 class UploadError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    public readonly retryAfter?: number,
   ) {
     super(message);
   }
@@ -533,6 +580,7 @@ async function uploadPhoto(request: Request): Promise<Photo> {
     authorization.slice(7),
     config,
   );
+  recordUploadAttempt(uid);
   const file = await readPhoto(request, mime as MimeType);
   const id = crypto.randomUUID();
   const path = `properties/${propertyId}/${uid}/${id}`;
@@ -605,9 +653,11 @@ export async function handlePhotoUpload(request: Request): Promise<Response> {
       error instanceof UploadError
         ? error
         : new UploadError(503, "Photo uploads are unavailable. Please retry.");
+    const headers: Record<string, string> = { "Cache-Control": "no-store" };
+    if (failure.retryAfter) headers["Retry-After"] = String(failure.retryAfter);
     return Response.json(
       { error: failure.message },
-      { status: failure.status, headers: { "Cache-Control": "no-store" } },
+      { status: failure.status, headers },
     );
   }
 }

@@ -20,6 +20,7 @@ import {
   type TenancyInput,
   type TenancyStatus,
 } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
 
 const statusTone = (status: TenancyStatus) =>
   status === "Active"
@@ -31,6 +32,7 @@ const statusTone = (status: TenancyStatus) =>
         : "neutral";
 
 export default function TenanciesView() {
+  const { t } = useI18n();
   const { profile, data } = useWorkspace();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
@@ -59,27 +61,29 @@ export default function TenanciesView() {
   return (
     <>
       <PageHeading
-        eyebrow="RENTAL HANDOVERS"
-        title={landlord ? "Tenancies" : "My tenancies"}
-        description="Keep every tenancy connected to its property and handover history."
+        eyebrow={t("RENTAL HANDOVERS")}
+        title={landlord ? t("Tenancies") : t("My tenancies")}
+        description={t(
+          "Keep every tenancy connected to its property and handover history.",
+        )}
         action={
           landlord && (
             <Button
               onClick={() => setEditing("new")}
               disabled={!data.properties.some((property) => !property.archived)}
             >
-              <Plus size={17} /> Add tenancy
+              <Plus size={17} /> {t("Add tenancy")}
             </Button>
           )
         }
       />
       <div className="grid gap-4 sm:grid-cols-3 mb-6">
         <div className="stat-card">
-          <span className="text-muted">Active tenancies</span>
+          <span className="text-muted">{t("Active tenancies")}</span>
           <strong className="block text-3xl mt-2">{active}</strong>
         </div>
         <div className="stat-card">
-          <span className="text-muted">Upcoming</span>
+          <span className="text-muted">{t("Upcoming")}</span>
           <strong className="block text-3xl mt-2">
             {
               ownTenancies.filter((tenancy) => tenancy.status === "Upcoming")
@@ -88,7 +92,7 @@ export default function TenanciesView() {
           </strong>
         </div>
         <div className="stat-card">
-          <span className="text-muted">Completed tenancies</span>
+          <span className="text-muted">{t("Completed tenancies")}</span>
           <strong className="block text-3xl mt-2">
             {
               ownTenancies.filter((tenancy) => tenancy.status === "Completed")
@@ -101,35 +105,37 @@ export default function TenanciesView() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-3 text-slate-400" size={17} />
           <input
-            aria-label="Search tenancies"
+            aria-label={t("Search tenancies")}
             className="input pl-10"
-            placeholder="Search tenant or property…"
+            placeholder={t("Search tenant or property…")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
         <select
-          aria-label="Filter tenancy status"
+          aria-label={t("Filter tenancy status")}
           className="input sm:max-w-48"
           value={status}
           onChange={(event) => setStatus(event.target.value)}
         >
-          <option value="">All statuses</option>
+          <option value="">{t("All statuses")}</option>
           {TENANCY_STATUSES.map((value) => (
-            <option key={value}>{value}</option>
+            <option key={value} value={value}>
+              {t(value)}
+            </option>
           ))}
         </select>
         <select
-          aria-label="Filter tenancy property"
+          aria-label={t("Filter tenancy property")}
           className="input sm:max-w-56"
           value={propertyId}
           onChange={(event) => setPropertyId(event.target.value)}
         >
-          <option value="">All properties</option>
+          <option value="">{t("All properties")}</option>
           {data.properties.map((property) => (
             <option value={property.id} key={property.id}>
               {property.name}
-              {property.archived ? " (archived)" : ""}
+              {property.archived ? t(" (archived)") : ""}
             </option>
           ))}
         </select>
@@ -139,17 +145,19 @@ export default function TenanciesView() {
           icon={Users}
           title={
             ownTenancies.length
-              ? "No tenancies match"
+              ? t("No tenancies match")
               : landlord
-                ? "Your next tenancy starts here"
-                : "No tenancy assigned yet"
+                ? t("Your next tenancy starts here")
+                : t("No tenancy assigned yet")
           }
           description={
             ownTenancies.length
-              ? "Try another search or status filter."
+              ? t("Try another search or status filter.")
               : landlord
-                ? "Add a tenant to a property to start recording handovers."
-                : "Your landlord can connect your account using your email address."
+                ? t("Add a tenant to a property to start recording handovers.")
+                : t(
+                    "Your landlord can connect your account using your email address.",
+                  )
           }
           action={
             landlord &&
@@ -160,7 +168,7 @@ export default function TenanciesView() {
                 }
                 onClick={() => setEditing("new")}
               >
-                Add tenancy
+                {t("Add tenancy")}
               </Button>
             )
           }
@@ -178,13 +186,13 @@ export default function TenanciesView() {
                     </p>
                   </div>
                   <Badge tone={statusTone(tenancy.status)}>
-                    {tenancy.status}
+                    {t(tenancy.status)}
                   </Badge>
                 </div>
                 <p className="mt-4 text-sm font-medium">
                   {data.properties.find(
                     (property) => property.id === tenancy.propertyId,
-                  )?.name ?? "Previous property"}
+                  )?.name ?? t("Previous property")}
                 </p>
                 <p className="text-muted text-sm mt-1">
                   {formatDate(tenancy.startDate)} –{" "}
@@ -195,11 +203,11 @@ export default function TenanciesView() {
                     variant="secondary"
                     onClick={() => setSelected(tenancy)}
                   >
-                    View tenancy
+                    {t("View tenancy")}
                   </Button>
                   {landlord && (
                     <Button variant="ghost" onClick={() => setEditing(tenancy)}>
-                      Edit
+                      {t("Edit")}
                     </Button>
                   )}
                 </div>
@@ -210,12 +218,12 @@ export default function TenanciesView() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Tenant</th>
-                  <th>Property</th>
-                  <th>Tenancy dates</th>
-                  <th>Status</th>
+                  <th>{t("Tenant")}</th>
+                  <th>{t("Property")}</th>
+                  <th>{t("Tenancy dates")}</th>
+                  <th>{t("Status")}</th>
                   <th>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("Actions")}</span>
                   </th>
                 </tr>
               </thead>
@@ -231,17 +239,17 @@ export default function TenanciesView() {
                     <td>
                       {data.properties.find(
                         (property) => property.id === tenancy.propertyId,
-                      )?.name ?? "Previous property"}
+                      )?.name ?? t("Previous property")}
                     </td>
                     <td className="whitespace-nowrap">
                       {formatDate(tenancy.startDate)}
                       <span className="text-muted block text-sm">
-                        to {formatDate(tenancy.endDate)}
+                        {t("to")} {formatDate(tenancy.endDate)}
                       </span>
                     </td>
                     <td>
                       <Badge tone={statusTone(tenancy.status)}>
-                        {tenancy.status}
+                        {t(tenancy.status)}
                       </Badge>
                     </td>
                     <td>
@@ -249,14 +257,14 @@ export default function TenanciesView() {
                         variant="ghost"
                         onClick={() => setSelected(tenancy)}
                       >
-                        View
+                        {t("View")}
                       </Button>
                       {landlord && (
                         <Button
                           variant="ghost"
                           onClick={() => setEditing(tenancy)}
                         >
-                          Edit
+                          {t("Edit")}
                         </Button>
                       )}
                     </td>
@@ -279,35 +287,39 @@ export default function TenanciesView() {
             <span className="text-muted">
               {data.properties.find(
                 (property) => property.id === selected.propertyId,
-              )?.name ?? "Previous property"}
+              )?.name ?? t("Previous property")}
             </span>
-            <Badge tone={statusTone(selected.status)}>{selected.status}</Badge>
+            <Badge tone={statusTone(selected.status)}>
+              {t(selected.status)}
+            </Badge>
           </div>
           <dl className="grid gap-5 sm:grid-cols-2">
             <div>
               <dt className="text-muted flex gap-2 items-center text-sm">
-                <Mail size={15} /> Email
+                <Mail size={15} /> {t("Email")}
               </dt>
               <dd className="mt-1 break-all">{selected.tenantEmail}</dd>
             </div>
             <div>
               <dt className="text-muted flex gap-2 items-center text-sm">
-                <Phone size={15} /> Phone
+                <Phone size={15} /> {t("Phone")}
               </dt>
-              <dd className="mt-1">{selected.phone || "Not provided"}</dd>
+              <dd className="mt-1">{selected.phone || t("Not provided")}</dd>
             </div>
             <div>
               <dt className="text-muted flex gap-2 items-center text-sm">
-                <CalendarDays size={15} /> Start date
+                <CalendarDays size={15} /> {t("Start date")}
               </dt>
               <dd className="mt-1">{formatDate(selected.startDate)}</dd>
             </div>
             <div>
-              <dt className="text-muted text-sm">End date</dt>
+              <dt className="text-muted text-sm">{t("End date")}</dt>
               <dd className="mt-1">{formatDate(selected.endDate)}</dd>
             </div>
           </dl>
-          <h3 className="section-heading mt-7 mb-3">Inspection history</h3>
+          <h3 className="section-heading mt-7 mb-3">
+            {t("Inspection history")}
+          </h3>
           {data.inspections.filter(
             (inspection) => inspection.tenancyId === selected.id,
           ).length ? (
@@ -321,26 +333,28 @@ export default function TenanciesView() {
                     className="flex justify-between gap-3 rounded-xl border border-slate-200 p-3"
                   >
                     <div>
-                      <strong className="capitalize">{inspection.type}</strong>
+                      <strong className="capitalize">
+                        {t(inspection.type)}
+                      </strong>
                       <div className="text-muted text-sm">
                         {formatDate(inspection.inspectedAt)} ·{" "}
-                        {inspection.itemCount} items
+                        {inspection.itemCount} {t("items")}
                       </div>
                     </div>
                     <Badge tone={inspection.confirmed ? "green" : "neutral"}>
-                      {inspection.confirmed ? "Confirmed" : "Recorded"}
+                      {inspection.confirmed ? t("Confirmed") : t("Recorded")}
                     </Badge>
                   </div>
                 ))}
             </div>
           ) : (
             <p className="text-muted">
-              No inspections recorded for this tenancy yet.
+              {t("No inspections recorded for this tenancy yet.")}
             </p>
           )}
           <div className="form-actions">
             <Button variant="secondary" onClick={() => setSelected(null)}>
-              Close
+              {t("Close")}
             </Button>
             {landlord && (
               <Button
@@ -349,7 +363,7 @@ export default function TenanciesView() {
                   setEditing(selected);
                 }}
               >
-                Edit tenancy
+                {t("Edit tenancy")}
               </Button>
             )}
           </div>
@@ -366,6 +380,7 @@ function TenancyForm({
   tenancy?: Tenancy;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const { profile, data, notify } = useWorkspace();
   const [input, setInput] = useState<TenancyInput>(() =>
     tenancy
@@ -413,7 +428,7 @@ function TenancyForm({
   }
   return (
     <Modal
-      title={tenancy ? "Edit tenancy" : "Add tenancy"}
+      title={tenancy ? t("Edit tenancy") : t("Add tenancy")}
       onClose={() => {
         if (!busy) onClose();
       }}
@@ -421,7 +436,7 @@ function TenancyForm({
       <form onSubmit={submit}>
         <ErrorMessage message={error} />
         <div className="form-grid">
-          <Field label="Tenant name">
+          <Field label={t("Tenant name")}>
             <input
               className="input"
               value={input.tenantName}
@@ -433,11 +448,13 @@ function TenancyForm({
             />
           </Field>
           <Field
-            label="Email"
+            label={t("Email")}
             hint={
               tenancy
-                ? "Email is fixed to preserve the tenant’s inspection history."
-                : "Use the email the tenant will sign in with."
+                ? t(
+                    "Email is fixed to preserve the tenant’s inspection history.",
+                  )
+                : t("Use the email the tenant will sign in with.")
             }
           >
             <input
@@ -451,7 +468,7 @@ function TenancyForm({
               autoComplete="email"
             />
           </Field>
-          <Field label="Phone (optional)">
+          <Field label={t("Phone (optional)")}>
             <input
               className="input"
               value={input.phone}
@@ -462,7 +479,7 @@ function TenancyForm({
               autoComplete="tel"
             />
           </Field>
-          <Field label="Property">
+          <Field label={t("Property")}>
             <select
               className="input"
               value={input.propertyId}
@@ -482,7 +499,7 @@ function TenancyForm({
                 ))}
             </select>
           </Field>
-          <Field label="Start date">
+          <Field label={t("Start date")}>
             <input
               className="input"
               type="date"
@@ -493,7 +510,7 @@ function TenancyForm({
               max={input.endDate || undefined}
             />
           </Field>
-          <Field label="End date">
+          <Field label={t("End date")}>
             <input
               className="input"
               type="date"
@@ -504,7 +521,7 @@ function TenancyForm({
               min={input.startDate || undefined}
             />
           </Field>
-          <Field label="Status">
+          <Field label={t("Status")}>
             <select
               className="input"
               value={input.status}
@@ -514,7 +531,9 @@ function TenancyForm({
               disabled={busy}
             >
               {TENANCY_STATUSES.map((value) => (
-                <option key={value}>{value}</option>
+                <option key={value} value={value}>
+                  {t(value)}
+                </option>
               ))}
             </select>
           </Field>
@@ -526,10 +545,10 @@ function TenancyForm({
             onClick={onClose}
             disabled={busy}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button disabled={busy || !input.propertyId}>
-            {busy ? "Saving…" : "Save tenancy"}
+            {busy ? t("Saving…") : t("Save tenancy")}
           </Button>
         </div>
       </form>

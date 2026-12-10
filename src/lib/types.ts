@@ -130,7 +130,7 @@ export interface WorkspaceData {
   items: Item[];
   tenancies: Tenancy[];
   inspections: Inspection[];
-  inspectionItems: InspectionItem[];
+  // Inspection item snapshots are loaded per inspection by loadInspectionItems.
   damageReports: DamageReport[];
 }
 export const EMPTY_WORKSPACE: WorkspaceData = {
@@ -139,7 +139,6 @@ export const EMPTY_WORKSPACE: WorkspaceData = {
   items: [],
   tenancies: [],
   inspections: [],
-  inspectionItems: [],
   damageReports: [],
 };
 export type PropertyInput = Pick<

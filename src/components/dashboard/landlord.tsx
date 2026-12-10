@@ -18,8 +18,10 @@ import { Badge, EmptyState, PageHeading } from "@/components/ui";
 import { formatDate } from "@/lib/format";
 import { Stat, ActivityList } from "./shared";
 import { recentActivity } from "./activity";
+import { useI18n } from "@/lib/i18n";
 
 export function LandlordDashboard() {
+  const { t } = useI18n();
   const { profile, data, loading } = useWorkspace();
   const properties = data.properties.filter((property) => !property.archived);
   const propertyIds = new Set(properties.map((property) => property.id));
@@ -48,38 +50,40 @@ export function LandlordDashboard() {
       (inspection) => inspection.type === "check-in" && !inspection.confirmed,
     )
     .sort((a, b) => a.inspectedAt.localeCompare(b.inspectedAt));
-  const activity = recentActivity(data);
+  const activity = recentActivity(data, t);
   const propertyName = (id: string) =>
     data.properties.find((property) => property.id === id)?.name ??
-    "Previous property";
+    t("Previous property");
 
   return (
     <>
       <PageHeading
-        eyebrow="YOUR WORKSPACE AT A GLANCE"
-        title={`Hello, ${profile.name.trim().split(" ")[0]}.`}
-        description="A clear picture of your properties, tenants, and handovers."
+        eyebrow={t("YOUR WORKSPACE AT A GLANCE")}
+        title={t("Hello, {name}.", { name: profile.name.trim().split(" ")[0] })}
+        description={t(
+          "A clear picture of your properties, tenants, and handovers.",
+        )}
         action={
           <Link className="button primary" href="/properties">
-            <Plus size={17} /> Manage properties
+            <Plus size={17} /> {t("Manage properties")}
           </Link>
         }
       />
       <div className="dashboard-banner">
         <div>
-          <span className="banner-tag">EVERY DETAIL, IN ITS PLACE</span>
+          <span className="banner-tag">{t("EVERY DETAIL, IN ITS PLACE")}</span>
           <h2>
-            Good handovers start
+            {t("Good handovers start")}
             <br />
-            with a clear record.
+            {t("with a clear record.")}
           </h2>
           <p>
             {loading
-              ? "Your property records are loading."
-              : `${reports.length} open ${reports.length === 1 ? "report" : "reports"} · ${pending.length} check-in ${pending.length === 1 ? "confirmation" : "confirmations"} pending`}
+              ? t("Your property records are loading.")
+              : `${t(reports.length === 1 ? "{count} open report" : "{count} open reports", { count: reports.length })} · ${t(pending.length === 1 ? "{count} check-in confirmation pending" : "{count} check-in confirmations pending", { count: pending.length })}`}
           </p>
           <Link href="/inspections">
-            View handovers <ArrowRight size={17} />
+            {t("View handovers")} <ArrowRight size={17} />
           </Link>
         </div>
         <div className="banner-house" aria-hidden="true">
@@ -88,41 +92,41 @@ export function LandlordDashboard() {
       </div>
       <div className="grid grid-cols-2 gap-3 mb-7 lg:grid-cols-3 xl:grid-cols-5">
         <Stat
-          title="Properties"
+          title={t("Properties")}
           value={properties.length}
-          detail="Current rental properties"
+          detail={t("Current rental properties")}
           icon={Building2}
           loading={loading}
           href="/properties"
         />
         <Stat
-          title="Inventory units"
+          title={t("Inventory units")}
           value={items.reduce((sum, item) => sum + item.quantity, 0)}
-          detail={`${items.length} inventory records`}
+          detail={t("{count} inventory records", { count: items.length })}
           icon={Package}
           loading={loading}
           href="/inventory"
         />
         <Stat
-          title="Active tenants"
+          title={t("Active tenants")}
           value={activeTenants}
-          detail="Distinct tenant email addresses"
+          detail={t("Distinct tenant email addresses")}
           icon={Users}
           loading={loading}
           href="/tenancies"
         />
         <Stat
-          title="Damaged units"
+          title={t("Damaged units")}
           value={damagedUnits}
-          detail="Damaged or broken condition"
+          detail={t("Damaged or broken condition")}
           icon={CircleAlert}
           loading={loading}
           href="/inventory"
         />
         <Stat
-          title="Open reports"
+          title={t("Open reports")}
           value={reports.length}
-          detail="Awaiting a resolution"
+          detail={t("Awaiting a resolution")}
           icon={Wrench}
           loading={loading}
           href="/damage"
@@ -132,31 +136,33 @@ export function LandlordDashboard() {
         <section className="card">
           <div className="section-heading">
             <div>
-              <h2>Needs attention</h2>
+              <h2>{t("Needs attention")}</h2>
               <p className="text-muted">
-                The next steps for a smoother tenancy.
+                {t("The next steps for a smoother tenancy.")}
               </p>
             </div>
             <Badge tone={reports.length + pending.length ? "amber" : "green"}>
               {loading
-                ? "Loading"
+                ? t("Loading")
                 : reports.length + pending.length
-                  ? `${reports.length + pending.length} pending`
-                  : "Up to date"}
+                  ? t("{count} pending", {
+                      count: reports.length + pending.length,
+                    })
+                  : t("Up to date")}
             </Badge>
           </div>
           {loading ? (
             <p className="text-muted py-5 text-sm">
-              Loading outstanding actions…
+              {t("Loading outstanding actions…")}
             </p>
           ) : !reports.length && !pending.length ? (
             <div className="rounded-xl bg-[#f1f6ed] p-5 text-center">
               <CheckCircle2 className="mx-auto text-[#6c916b] mb-3" size={28} />
               <h3 className="font-semibold text-sm">
-                Everything is up to date
+                {t("Everything is up to date")}
               </h3>
               <p className="text-muted text-xs mt-2">
-                No open damage reports or unconfirmed check-ins.
+                {t("No open damage reports or unconfirmed check-ins.")}
               </p>
             </div>
           ) : (
@@ -171,7 +177,7 @@ export function LandlordDashboard() {
                       {report.itemName}
                     </strong>
                     <p className="truncate">
-                      {propertyName(report.propertyId)} · Reported{" "}
+                      {propertyName(report.propertyId)} {t("· Reported")}{" "}
                       {formatDate(report.createdAt)}
                     </p>
                   </div>
@@ -184,7 +190,7 @@ export function LandlordDashboard() {
                           : "blue"
                     }
                   >
-                    {report.status}
+                    {t(report.status)}
                   </Badge>
                 </Link>
               ))}
@@ -199,7 +205,7 @@ export function LandlordDashboard() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <strong className="block truncate">
-                      Check-in awaiting confirmation
+                      {t("Check-in awaiting confirmation")}
                     </strong>
                     <p className="truncate">
                       {propertyName(inspection.propertyId)} ·{" "}
@@ -213,27 +219,28 @@ export function LandlordDashboard() {
               ))}
               {(reports.length > 3 || pending.length > 3) && (
                 <p className="text-muted text-xs mt-4">
-                  Showing the oldest outstanding records. Open damage reports or
-                  inspections to see all.
+                  {t(
+                    "Showing the oldest outstanding records. Open damage reports or inspections to see all.",
+                  )}
                 </p>
               )}
             </>
           )}
           <div className="flex flex-wrap gap-4 mt-5">
             <Link className="text-link" href="/damage">
-              Manage reports <ArrowRight size={14} />
+              {t("Manage reports")} <ArrowRight size={14} />
             </Link>
             <Link className="text-link" href="/inspections">
-              View inspections <ArrowRight size={14} />
+              {t("View inspections")} <ArrowRight size={14} />
             </Link>
           </div>
         </section>
         <section className="card">
           <div className="section-heading">
             <div>
-              <h2>Recent activity</h2>
+              <h2>{t("Recent activity")}</h2>
               <p className="text-muted">
-                Latest changes to your saved records.
+                {t("Latest changes to your saved records.")}
               </p>
             </div>
             <Clock3 size={19} className="text-[#9ca78f]" />
@@ -243,13 +250,13 @@ export function LandlordDashboard() {
       </div>
       <div className="section-heading">
         <div>
-          <h2>Your properties</h2>
+          <h2>{t("Your properties")}</h2>
           <p className="text-muted">
-            Inventory and tenancy coverage, in one place.
+            {t("Inventory and tenancy coverage, in one place.")}
           </p>
         </div>
         <Link className="text-link" href="/properties">
-          View all <ArrowRight size={16} />
+          {t("View all")} <ArrowRight size={16} />
         </Link>
       </div>
       <section className="card">
@@ -275,15 +282,25 @@ export function LandlordDashboard() {
                   <div className="min-w-0 flex-1">
                     <strong className="block truncate">{property.name}</strong>
                     <small className="truncate">
-                      {property.address || property.propertyType} · {units}{" "}
-                      inventory {units === 1 ? "unit" : "units"}
+                      {property.address || property.propertyType} ·{" "}
+                      {t(
+                        units === 1
+                          ? "{count} inventory unit"
+                          : "{count} inventory units",
+                        { count: units },
+                      )}
                     </small>
                   </div>
                   <span className="hidden sm:inline">
                     <Badge tone={tenants ? "green" : "neutral"}>
                       {tenants
-                        ? `${tenants} active ${tenants === 1 ? "tenant" : "tenants"}`
-                        : "No active tenancy"}
+                        ? t(
+                            tenants === 1
+                              ? "{count} active tenant"
+                              : "{count} active tenants",
+                            { count: tenants },
+                          )
+                        : t("No active tenancy")}
                     </Badge>
                   </span>
                   <ArrowRight size={18} />
@@ -295,11 +312,13 @@ export function LandlordDashboard() {
           !loading && (
             <EmptyState
               icon={Building2}
-              title="Let’s get your first property ready"
-              description="Add a property, create its rooms, and record the items that make it a home."
+              title={t("Let’s get your first property ready")}
+              description={t(
+                "Add a property, create its rooms, and record the items that make it a home.",
+              )}
               action={
                 <Link className="button primary" href="/properties">
-                  Add your first property <ArrowRight size={16} />
+                  {t("Add your first property")} <ArrowRight size={16} />
                 </Link>
               }
             />
