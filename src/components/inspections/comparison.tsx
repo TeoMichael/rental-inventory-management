@@ -15,6 +15,7 @@ import { conditionTone, formatDate } from "@/lib/format";
 import type { InspectionItem } from "@/lib/types";
 import { PhotoStrip } from "./photo-strip";
 import { useInspectionItems } from "./use-inspection-items";
+import { useI18n } from "@/lib/i18n";
 
 export function Comparison({
   tenancyId: initialTenancyId,
@@ -23,6 +24,7 @@ export function Comparison({
   tenancyId: string;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const { profile, data } = useWorkspace();
   const [tenancyId, setTenancyId] = useState(initialTenancyId);
   const [onlyChanged, setOnlyChanged] = useState(false);
@@ -77,8 +79,8 @@ export function Comparison({
         pair.left.quantity !== pair.right.quantity,
     }));
   return (
-    <Modal title="Compare handovers" onClose={onClose}>
-      <Field label="Tenancy">
+    <Modal title={t("Compare handovers")} onClose={onClose}>
+      <Field label={t("Tenancy")}>
         <select
           className="input"
           value={tenancyId}
@@ -93,7 +95,7 @@ export function Comparison({
               {tenancy.tenantName} ·{" "}
               {data.properties.find(
                 (property) => property.id === tenancy.propertyId,
-              )?.name ?? "Previous property"}{" "}
+              )?.name ?? t("Previous property")}{" "}
               · {formatDate(tenancy.startDate)}
             </option>
           ))}
@@ -103,14 +105,16 @@ export function Comparison({
         <div className="py-8">
           <EmptyState
             icon={ArrowLeftRight}
-            title="Both handovers are needed"
-            description="Record a check-in and a check-out for this tenancy to compare conditions and photos."
+            title={t("Both handovers are needed")}
+            description={t(
+              "Record a check-in and a check-out for this tenancy to compare conditions and photos.",
+            )}
           />
         </div>
       ) : (
         <>
           <div className="form-grid mt-4">
-            <Field label="Check-in record">
+            <Field label={t("Check-in record")}>
               <select
                 className="input"
                 value={checkIn.id}
@@ -119,12 +123,13 @@ export function Comparison({
                 {checkIns.map((inspection) => (
                   <option value={inspection.id} key={inspection.id}>
                     {formatDate(inspection.inspectedAt)} ·{" "}
-                    {inspection.itemCount} items · {inspection.id.slice(-6)}
+                    {inspection.itemCount} {t("items ·")}{" "}
+                    {inspection.id.slice(-6)}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Check-out record">
+            <Field label={t("Check-out record")}>
               <select
                 className="input"
                 value={checkOut.id}
@@ -133,7 +138,8 @@ export function Comparison({
                 {checkOuts.map((inspection) => (
                   <option value={inspection.id} key={inspection.id}>
                     {formatDate(inspection.inspectedAt)} ·{" "}
-                    {inspection.itemCount} items · {inspection.id.slice(-6)}
+                    {inspection.itemCount} {t("items ·")}{" "}
+                    {inspection.id.slice(-6)}
                   </option>
                 ))}
               </select>
@@ -142,20 +148,20 @@ export function Comparison({
           <ErrorMessage message={snapshots.error} />
           {snapshots.error && (
             <Button variant="secondary" onClick={snapshots.retry}>
-              Retry loading items
+              {t("Retry loading items")}
             </Button>
           )}
           {snapshots.loading && (
             <p className="text-muted text-sm mt-4" role="status">
-              Loading recorded items…
+              {t("Loading recorded items…")}
             </p>
           )}
           <div className="flex flex-wrap gap-3 justify-between items-center my-5">
             <Badge
               tone={pairs.some((pair) => pair.changed) ? "amber" : "green"}
             >
-              {pairs.filter((pair) => pair.changed).length} of {pairs.length}{" "}
-              items changed
+              {pairs.filter((pair) => pair.changed).length} {t("of")}{" "}
+              {pairs.length} {t("items changed")}
             </Badge>
             <label className="flex gap-2 items-center text-sm">
               <input
@@ -163,7 +169,7 @@ export function Comparison({
                 checked={onlyChanged}
                 onChange={(event) => setOnlyChanged(event.target.checked)}
               />{" "}
-              Show changes only
+              {t("Show changes only")}
             </label>
           </div>
           <div className="space-y-5">
@@ -183,25 +189,25 @@ export function Comparison({
                         {pair.left?.roomName ?? pair.right?.roomName}
                       </p>
                     </div>
-                    {pair.changed && <Badge tone="amber">Changed</Badge>}
+                    {pair.changed && <Badge tone="amber">{t("Changed")}</Badge>}
                   </div>
                   <div className="grid gap-5 sm:grid-cols-2">
-                    <ComparisonSide title="Check-in" item={pair.left} />
-                    <ComparisonSide title="Check-out" item={pair.right} />
+                    <ComparisonSide title={t("Check-in")} item={pair.left} />
+                    <ComparisonSide title={t("Check-out")} item={pair.right} />
                   </div>
                 </article>
               ))}
           </div>
           {onlyChanged && !pairs.some((pair) => pair.changed) && (
             <p className="text-muted text-center py-8">
-              All recorded conditions and quantities match.
+              {t("All recorded conditions and quantities match.")}
             </p>
           )}
         </>
       )}
       <div className="form-actions">
         <Button variant="secondary" onClick={onClose}>
-          Close
+          {t("Close")}
         </Button>
       </div>
     </Modal>
@@ -215,6 +221,7 @@ function ComparisonSide({
   title: string;
   item?: InspectionItem;
 }) {
+  const { t } = useI18n();
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
@@ -223,17 +230,21 @@ function ComparisonSide({
       {item ? (
         <>
           <div className="flex gap-2 items-center mb-3">
-            <Badge tone={conditionTone(item.condition)}>{item.condition}</Badge>
-            <span className="text-muted text-sm">Qty {item.quantity}</span>
+            <Badge tone={conditionTone(item.condition)}>
+              {t(item.condition)}
+            </Badge>
+            <span className="text-muted text-sm">
+              {t("Qty")} {item.quantity}
+            </span>
           </div>
           <PhotoStrip photos={item.photos} />
           <p className="text-sm whitespace-pre-wrap mt-3">
-            {item.notes || "No additional notes."}
+            {item.notes || t("No additional notes.")}
           </p>
         </>
       ) : (
         <p className="text-muted text-sm">
-          Item not recorded in this inspection.
+          {t("Item not recorded in this inspection.")}
         </p>
       )}
     </div>

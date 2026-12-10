@@ -1937,3 +1937,45 @@ textarea.input {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Interface language toggle */
+.language-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px;
+  background: #fff;
+  font-size: 11px;
+}
+.language-switch button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.language-switch button[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--green);
+}
+.language-switch button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.auth-language {
+  align-self: flex-end;
+}
+.center-screen .language-switch {
+  margin-bottom: 4px;
+}
+/* Georgia stacks Vietnamese tone marks badly; use serif faces with full
+   Vietnamese coverage when the interface is in Vietnamese. */
+html:lang(vi) .auth-story h1,
+html:lang(vi) .dashboard-banner h2 {
+  font-family: "Times New Roman", "Noto Serif", "Liberation Serif", serif;
+  letter-spacing: -0.6px;
+}

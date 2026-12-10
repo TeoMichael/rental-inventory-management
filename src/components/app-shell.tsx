@@ -23,7 +23,9 @@ import { friendlyError } from "@/lib/format";
 import { useAuth } from "./auth-provider";
 import { WorkspaceProvider, useWorkspace } from "./workspace-provider";
 import { SetupScreen } from "./setup-screen";
+import { LanguageSwitcher } from "./language-switcher";
 import { Button, ErrorMessage, Field } from "./ui";
+import { useI18n } from "@/lib/i18n";
 const links = [
   {
     href: "/dashboard",
@@ -43,6 +45,7 @@ const links = [
   { href: "/damage", label: "Damage reports", icon: Wrench, tenant: true },
 ];
 function WorkspaceFrame({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const { profile, data, error, loading, online, retry } = useWorkspace();
   const { logout } = useAuth();
   const pathname = usePathname();
@@ -68,12 +71,12 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
         <button
           className="mobile-close"
           onClick={() => setOpen(false)}
-          aria-label="Close navigation"
+          aria-label={t("Close navigation")}
         >
           <X />
         </button>
-        <div className="workspace-label">PROPERTY WORKSPACE</div>
-        <nav aria-label="Main navigation">
+        <div className="workspace-label">{t("PROPERTY WORKSPACE")}</div>
+        <nav aria-label={t("Main navigation")}>
           {filtered.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
@@ -82,7 +85,7 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
               onClick={() => setOpen(false)}
             >
               <Icon size={19} />
-              <span>{label}</span>
+              <span>{t(label)}</span>
               {href === "/damage" && reports > 0 && (
                 <span className="nav-count">{reports}</span>
               )}
@@ -91,10 +94,10 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
         </nav>
         <div className="sidebar-tip">
           <ShieldCheck size={23} />
-          <strong>A clearer handover.</strong>
-          <p>Keep a photo record today. Have peace of mind tomorrow.</p>
+          <strong>{t("A clearer handover.")}</strong>
+          <p>{t("Keep a photo record today. Have peace of mind tomorrow.")}</p>
           <Link href="/inspections" onClick={() => setOpen(false)}>
-            View inspections <ArrowUpRight size={15} />
+            {t("View inspections")} <ArrowUpRight size={15} />
           </Link>
         </div>
         <div className="sidebar-user">
@@ -103,13 +106,13 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
             <strong>{profile.name}</strong>
             <small>
               {profile.role === "landlord"
-                ? "Landlord workspace"
-                : "Tenant workspace"}
+                ? t("Landlord workspace")
+                : t("Tenant workspace")}
             </small>
           </div>
           <button
-            aria-label="Sign out"
-            title="Sign out"
+            aria-label={t("Sign out")}
+            title={t("Sign out")}
             onClick={() =>
               logout().catch((err) => setLogoutError(friendlyError(err)))
             }
@@ -121,7 +124,7 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
       {open && (
         <button
           className="nav-backdrop"
-          aria-label="Close navigation"
+          aria-label={t("Close navigation")}
           onClick={() => setOpen(false)}
         />
       )}
@@ -130,16 +133,18 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
           <div>
             <button
               className="mobile-menu"
-              aria-label="Open navigation"
+              aria-label={t("Open navigation")}
               onClick={() => setOpen(true)}
             >
               <Menu />
             </button>
             <span className="topbar-breadcrumb">
-              Workspace <span>/</span>{" "}
+              {t("Workspace")} <span>/</span>{" "}
               <strong>
-                {links.find((link) => pathname.startsWith(link.href))?.label ??
-                  "Property details"}
+                {t(
+                  links.find((link) => pathname.startsWith(link.href))?.label ??
+                    "Property details",
+                )}
               </strong>
             </span>
           </div>
@@ -149,10 +154,11 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
               style={{ backgroundColor: online ? undefined : "#94a3b8" }}
             />
             {!online
-              ? "Offline · reconnect to refresh"
+              ? t("Offline · reconnect to refresh")
               : process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === "true"
-                ? "Local emulator"
-                : "Firebase workspace"}
+                ? t("Local emulator")
+                : t("Firebase workspace")}
+            <LanguageSwitcher />
             <div className="avatar small">
               {profile.name.slice(0, 1).toUpperCase()}
             </div>
@@ -162,21 +168,21 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
           <ErrorMessage message={error || logoutError} />
           {error && (
             <Button variant="secondary" onClick={retry}>
-              Retry connection
+              {t("Retry connection")}
             </Button>
           )}
           {loading && (
             <div className="loading-strip" role="status">
-              Loading your workspace…
+              {t("Loading your workspace…")}
             </div>
           )}
           {children}
         </main>
         <footer className="workspace-footer">
-          KEYLINE <span>Your property. A clearer picture.</span>
+          KEYLINE <span>{t("Your property. A clearer picture.")}</span>
         </footer>
       </div>
-      <nav className="mobile-bottom-nav" aria-label="Quick navigation">
+      <nav className="mobile-bottom-nav" aria-label={t("Quick navigation")}>
         {filtered
           .filter((link) =>
             ["/dashboard", "/inventory", "/inspections", "/damage"].includes(
@@ -190,7 +196,7 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
               className={pathname.startsWith(href) ? "active" : ""}
             >
               <Icon size={20} />
-              <span>{label === "Damage reports" ? "Damage" : label}</span>
+              <span>{t(label === "Damage reports" ? "Damage" : label)}</span>
             </Link>
           ))}
       </nav>
@@ -198,6 +204,7 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
   );
 }
 export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
   const { user, profile, loading, error, logout } = useAuth();
   const router = useRouter();
   const [status, setStatus] = useState("");
@@ -210,12 +217,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (error)
     return (
       <div className="center-screen">
+        <LanguageSwitcher />
         <div className="card verification-card">
-          <h2>Your account could not be loaded.</h2>
+          <h2>{t("Your account could not be loaded.")}</h2>
           <ErrorMessage message={status || error} />
-          <p>Check your connection and try again.</p>
+          <p>{t("Check your connection and try again.")}</p>
           <div className="form-actions">
-            <Button onClick={() => window.location.reload()}>Try again</Button>
+            <Button onClick={() => window.location.reload()}>
+              {t("Try again")}
+            </Button>
             {user && (
               <Button
                 variant="secondary"
@@ -231,7 +241,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   }
                 }}
               >
-                Sign out
+                {t("Sign out")}
               </Button>
             )}
           </div>
@@ -241,20 +251,23 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (loading || !user)
     return (
       <div className="center-screen">
+        <LanguageSwitcher />
         <div className="spinner" />
-        <p>Opening your workspace…</p>
+        <p>{t("Opening your workspace…")}</p>
         <p className="text-muted text-sm">
-          Waiting for your account connection. Check your connection if this
-          takes a while.
+          {t(
+            "Waiting for your account connection. Check your connection if this takes a while.",
+          )}
         </p>
         <Button variant="secondary" onClick={() => window.location.reload()}>
-          Reload
+          {t("Reload")}
         </Button>
       </div>
     );
   if (!profile)
     return (
       <div className="center-screen">
+        <LanguageSwitcher />
         <form
           className="card recovery-form"
           onSubmit={async (event) => {
@@ -276,21 +289,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             }
           }}
         >
-          <h2>Finish your account</h2>
-          <p>Your sign-in exists. Add a profile to open your workspace.</p>
-          <Field label="Your name">
+          <h2>{t("Finish your account")}</h2>
+          <p>
+            {t("Your sign-in exists. Add a profile to open your workspace.")}
+          </p>
+          <Field label={t("Your name")}>
             <input className="input" name="name" maxLength={100} required />
           </Field>
-          <Field label="Role">
+          <Field label={t("Role")}>
             <select className="input" name="role">
-              <option value="landlord">Landlord</option>
-              <option value="tenant">Tenant</option>
+              <option value="landlord">{t("Landlord")}</option>
+              <option value="tenant">{t("Tenant")}</option>
             </select>
           </Field>
           <ErrorMessage message={error || status} />
-          <Button disabled={busy}>Save profile</Button>
+          <Button disabled={busy}>{t("Save profile")}</Button>
           <Button type="button" variant="ghost" onClick={logout}>
-            Sign out
+            {t("Sign out")}
           </Button>
         </form>
       </div>
@@ -298,15 +313,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (profile.role === "tenant" && !user.emailVerified)
     return (
       <div className="center-screen">
+        <LanguageSwitcher />
         <div className="card verification-card">
           <ShieldCheck size={38} />
-          <h2>Verify your email</h2>
+          <h2>{t("Verify your email")}</h2>
           <p>
-            Verify <strong>{user.email}</strong> to securely access your
-            assigned tenancy. Check your inbox for a verification link.
+            {t("Verify")} <strong>{user.email}</strong>{" "}
+            {t(
+              "to securely access your assigned tenancy. Check your inbox for a verification link.",
+            )}
           </p>
           <ErrorMessage message={error} />
-          {status && <p role="status">{status}</p>}
+          {status && <p role="status">{t(status)}</p>}
           <div className="form-actions">
             <Button
               disabled={busy}
@@ -327,7 +345,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 }
               }}
             >
-              I’ve verified my email
+              {t("I’ve verified my email")}
             </Button>
             <Button
               variant="secondary"
@@ -344,10 +362,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 }
               }}
             >
-              Resend email
+              {t("Resend email")}
             </Button>
             <Button variant="ghost" onClick={logout}>
-              Sign out
+              {t("Sign out")}
             </Button>
           </div>
         </div>

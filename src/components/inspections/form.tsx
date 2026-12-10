@@ -12,8 +12,10 @@ import {
   type SnapshotInput,
   type Tenancy,
 } from "@/lib/types";
+import { useI18n } from "@/lib/i18n";
 
 export function InspectionForm({ onClose }: { onClose: () => void }) {
+  const { t } = useI18n();
   const { profile, data, notify } = useWorkspace();
   const tenancies = data.tenancies
     .filter(
@@ -134,19 +136,20 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
   }
   return (
     <Modal
-      title="New inspection"
+      title={t("New inspection")}
       onClose={() => {
         if (!locked) onClose();
       }}
     >
       <form onSubmit={submit}>
         <p className="text-muted text-sm mb-5">
-          Review every item before saving. A saved inspection is a permanent
-          snapshot.
+          {t(
+            "Review every item before saving. A saved inspection is a permanent snapshot.",
+          )}
         </p>
         <ErrorMessage message={error} />
         <div className="form-grid mb-6">
-          <Field label="Tenancy">
+          <Field label={t("Tenancy")}>
             <select
               className="input"
               value={tenancyId}
@@ -167,7 +170,7 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
               ))}
             </select>
           </Field>
-          <Field label="Inspection type">
+          <Field label={t("Inspection type")}>
             <select
               className="input"
               value={type}
@@ -177,25 +180,29 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
               disabled={locked}
             >
               <option value="check-in" disabled={hasCheckIn}>
-                Check-in{hasCheckIn ? " (recorded)" : ""}
+                {t("Check-in")}
+                {hasCheckIn ? t(" (recorded)") : ""}
               </option>
               <option value="check-out" disabled={hasCheckOut || !hasCheckIn}>
-                Check-out{hasCheckOut ? " (recorded)" : ""}
+                {t("Check-out")}
+                {hasCheckOut ? t(" (recorded)") : ""}
               </option>
             </select>
           </Field>
         </div>
         {type === "check-out" && !hasCheckIn && (
           <p className="rounded-xl bg-amber-50 text-amber-800 p-3 text-sm mb-4">
-            This tenancy needs a check-in record before check-out.
+            {t("This tenancy needs a check-in record before check-out.")}
           </p>
         )}
         <h3 className="section-heading mb-4">
-          Review inventory · {snapshots.length} items
+          {t("Review inventory ·")} {snapshots.length} {t("items")}
         </h3>
         {!snapshots.length && (
           <p className="text-muted py-5">
-            Add inventory to this property before recording an inspection.
+            {t(
+              "Add inventory to this property before recording an inspection.",
+            )}
           </p>
         )}
         <div className="space-y-5">
@@ -208,15 +215,15 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
                 <div>
                   <h4 className="font-semibold">{snapshot.itemName}</h4>
                   <p className="text-muted text-sm">
-                    {snapshot.roomName} · Quantity {snapshot.quantity}
+                    {snapshot.roomName} {t("· Quantity")} {snapshot.quantity}
                   </p>
                 </div>
                 <Badge tone={conditionTone(snapshot.condition)}>
-                  {snapshot.condition}
+                  {t(snapshot.condition)}
                 </Badge>
               </div>
               <div className="grid gap-4">
-                <Field label="Recorded condition">
+                <Field label={t("Recorded condition")}>
                   <select
                     className="input"
                     value={snapshot.condition}
@@ -229,16 +236,20 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
                     disabled={busy}
                   >
                     {CONDITIONS.map((condition) => (
-                      <option key={condition}>{condition}</option>
+                      <option key={condition} value={condition}>
+                        {t(condition)}
+                      </option>
                     ))}
                   </select>
                 </Field>
-                <Field label="Inspection notes">
+                <Field label={t("Inspection notes")}>
                   <textarea
                     className="input"
                     rows={2}
                     maxLength={2000}
-                    placeholder="Describe marks, wear, or anything the tenant should know."
+                    placeholder={t(
+                      "Describe marks, wear, or anything the tenant should know.",
+                    )}
                     value={snapshot.notes}
                     onChange={(event) =>
                       update(index, { notes: event.target.value })
@@ -247,7 +258,7 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
                   />
                 </Field>
                 <div className="field">
-                  <span>Inspection photos</span>
+                  <span>{t("Inspection photos")}</span>
                   <PhotoPicker
                     propertyId={tenancy?.propertyId ?? ""}
                     photos={snapshot.photos}
@@ -269,7 +280,7 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             disabled={locked}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button
             disabled={
@@ -279,10 +290,10 @@ export function InspectionForm({ onClose }: { onClose: () => void }) {
             }
           >
             {busy
-              ? "Recording…"
+              ? t("Recording…")
               : uploading.size
-                ? "Uploading photos…"
-                : "Save inspection"}
+                ? t("Uploading photos…")
+                : t("Save inspection")}
           </Button>
         </div>
       </form>

@@ -7,6 +7,7 @@ import { uploadPhotos } from "@/lib/repository";
 import { friendlyError } from "@/lib/format";
 import { useWorkspace } from "./workspace-provider";
 import { ErrorMessage } from "./ui";
+import { useI18n } from "@/lib/i18n";
 export function PhotoPicker({
   photos,
   onChange,
@@ -20,6 +21,7 @@ export function PhotoPicker({
   disabled?: boolean;
   onBusyChange?: (busy: boolean) => void;
 }) {
+  const { t } = useI18n();
   const { profile } = useWorkspace();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -51,7 +53,7 @@ export function PhotoPicker({
             {!disabled && (
               <button
                 type="button"
-                aria-label={`Remove ${photo.name}`}
+                aria-label={t("Remove {name}", { name: photo.name })}
                 disabled={busy}
                 onClick={() =>
                   onChange(photos.filter((entry) => entry.id !== photo.id))
@@ -69,7 +71,7 @@ export function PhotoPicker({
             className={`button secondary ${busy || !propertyId ? "disabled" : ""}`}
           >
             <ImagePlus size={17} />
-            {busy ? "Preparing and uploading…" : "Add photos"}
+            {busy ? t("Preparing and uploading…") : t("Add photos")}
             <input
               type="file"
               className="sr-only"
@@ -86,7 +88,7 @@ export function PhotoPicker({
             className={`button secondary ${busy || !propertyId ? "disabled" : ""}`}
           >
             <Camera size={17} />
-            Take photo
+            {t("Take photo")}
             <input
               className="sr-only"
               type="file"
@@ -100,15 +102,16 @@ export function PhotoPicker({
             />
           </label>
           <small className="text-muted">
-            JPG, PNG or WebP · resized automatically before upload
+            {t("JPG, PNG or WebP · resized automatically before upload")}
           </small>
         </div>
       )}
       <ErrorMessage message={error} />
       {photos.length > 0 && !disabled && (
         <small className="text-muted">
-          Removing a photo detaches it here. Saved inspection evidence is
-          retained.
+          {t(
+            "Removing a photo detaches it here. Saved inspection evidence is retained.",
+          )}
         </small>
       )}
     </div>

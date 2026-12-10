@@ -22,6 +22,7 @@ import {
   Modal,
   PageHeading,
 } from "./ui";
+import { useI18n } from "@/lib/i18n";
 export function PropertyForm({
   property,
   onClose,
@@ -29,6 +30,7 @@ export function PropertyForm({
   property?: Property;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const { profile, notify } = useWorkspace();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,24 +64,24 @@ export function PropertyForm({
   }
   return (
     <Modal
-      title={property ? "Edit property" : "Add a property"}
+      title={property ? t("Edit property") : t("Add a property")}
       onClose={() => {
         if (!busy) onClose();
       }}
     >
       <form onSubmit={submit}>
         <div className="form-grid">
-          <Field label="Property name">
+          <Field label={t("Property name")}>
             <input
               className="input"
               name="name"
-              placeholder="e.g. Maple House"
+              placeholder={t("e.g. Maple House")}
               defaultValue={property?.name}
               required
               maxLength={100}
             />
           </Field>
-          <Field label="Property type">
+          <Field label={t("Property type")}>
             <select
               className="input"
               name="propertyType"
@@ -87,26 +89,28 @@ export function PropertyForm({
             >
               {["Apartment", "House", "Studio", "Townhouse", "Other"].map(
                 (type) => (
-                  <option key={type}>{type}</option>
+                  <option key={type} value={type}>
+                    {t(type)}
+                  </option>
                 ),
               )}
             </select>
           </Field>
-          <Field label="Address">
+          <Field label={t("Address")}>
             <input
               className="input"
               name="address"
-              placeholder="Street, city, postcode"
+              placeholder={t("Street, city, postcode")}
               defaultValue={property?.address}
               maxLength={300}
             />
           </Field>
-          <Field label="Description">
+          <Field label={t("Description")}>
             <textarea
               className="input"
               name="description"
               rows={3}
-              placeholder="A few useful details about this property"
+              placeholder={t("A few useful details about this property")}
               defaultValue={property?.description}
               maxLength={2000}
             />
@@ -120,10 +124,14 @@ export function PropertyForm({
             onClick={onClose}
             disabled={busy}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button disabled={busy}>
-            {busy ? "Saving…" : property ? "Save changes" : "Create property"}
+            {busy
+              ? t("Saving…")
+              : property
+                ? t("Save changes")
+                : t("Create property")}
           </Button>
         </div>
       </form>
@@ -131,14 +139,15 @@ export function PropertyForm({
   );
 }
 export default function PropertiesView() {
+  const { t } = useI18n();
   const { data, profile, loading } = useWorkspace();
   const [adding, setAdding] = useState(false);
   const [search, setSearch] = useState("");
   if (profile.role !== "landlord")
     return (
       <EmptyState
-        title="Landlord workspace"
-        description="View your assigned property items in Inventory."
+        title={t("Landlord workspace")}
+        description={t("View your assigned property items in Inventory.")}
       />
     );
   const properties = data.properties.filter(
@@ -147,27 +156,27 @@ export default function PropertiesView() {
   return (
     <>
       <PageHeading
-        eyebrow="YOUR PORTFOLIO"
-        title="Properties"
-        description="A home for every room, item, and record."
+        eyebrow={t("YOUR PORTFOLIO")}
+        title={t("Properties")}
+        description={t("A home for every room, item, and record.")}
         action={
           <Button onClick={() => setAdding(true)}>
             <Plus size={18} />
-            Add property
+            {t("Add property")}
           </Button>
         }
       />
       <div className="filter-bar">
         <input
-          aria-label="Search properties"
+          aria-label={t("Search properties")}
           className="input search-input"
-          placeholder="Search properties…"
+          placeholder={t("Search properties…")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <span className="text-muted">
           {properties.length}{" "}
-          {properties.length === 1 ? "property" : "properties"}
+          {properties.length === 1 ? t("property") : t("properties")}
         </span>
       </div>
       {properties.length ? (
@@ -195,9 +204,9 @@ export default function PropertiesView() {
                     <div />
                   </div>
                   <Badge tone={active ? "green" : "neutral"}>
-                    {active ? "Occupied" : "Available"}
+                    {active ? t("Occupied") : t("Available")}
                   </Badge>
-                  <span className="property-art-type">{p.propertyType}</span>
+                  <span className="property-art-type">{t(p.propertyType)}</span>
                 </div>
                 <div className="property-card-body">
                   <div className="property-card-title">
@@ -206,7 +215,7 @@ export default function PropertiesView() {
                   </div>
                   <p className="address">
                     <MapPin size={14} />
-                    {p.address || "No address added"}
+                    {p.address || t("No address added")}
                   </p>
                   <div className="property-card-footer">
                     <span>
@@ -216,12 +225,12 @@ export default function PropertiesView() {
                           (r) => r.propertyId === p.id && !r.archived,
                         ).length
                       }{" "}
-                      rooms
+                      {t("rooms")}
                     </span>
                     <span>
                       <Package size={15} />
                       {items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
-                      items
+                      {t("items")}
                     </span>
                   </div>
                 </div>
@@ -235,19 +244,21 @@ export default function PropertiesView() {
             icon={Building2}
             title={
               search
-                ? "No matching properties"
-                : "Start with your first property"
+                ? t("No matching properties")
+                : t("Start with your first property")
             }
             description={
               search
-                ? "Try another property name."
-                : "Add a property, organize its rooms, then record what’s inside."
+                ? t("Try another property name.")
+                : t(
+                    "Add a property, organize its rooms, then record what’s inside.",
+                  )
             }
             action={
               !search && (
                 <Button onClick={() => setAdding(true)}>
                   <Plus size={17} />
-                  Add property
+                  {t("Add property")}
                 </Button>
               )
             }

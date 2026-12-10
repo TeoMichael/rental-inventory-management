@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { Inbox, X, type LucideIcon } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 export function Button({
   variant = "primary",
   className = "",
@@ -71,9 +72,11 @@ export function Field({
   );
 }
 export function ErrorMessage({ message }: { message?: string | null }) {
+  // Messages come from the data layer in English; show them in the chosen language.
+  const { t } = useI18n();
   return message ? (
     <div className="error-message" role="alert">
-      {message}
+      {t(message)}
     </div>
   ) : null;
 }
@@ -130,6 +133,7 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useI18n();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -152,7 +156,11 @@ export function Modal({
       <div className="modal-inner">
         <header className="modal-header">
           <h2>{title}</h2>
-          <Button variant="ghost" aria-label="Close dialog" onClick={onClose}>
+          <Button
+            variant="ghost"
+            aria-label={t("Close dialog")}
+            onClick={onClose}
+          >
             <X size={20} />
           </Button>
         </header>

@@ -22,6 +22,7 @@ import {
   PageHeading,
 } from "./ui";
 import { PhotoPicker } from "./photo-picker";
+import { useI18n } from "@/lib/i18n";
 function ItemForm({
   item,
   propertyId,
@@ -31,6 +32,7 @@ function ItemForm({
   propertyId?: string;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const { data, profile, notify } = useWorkspace();
   const [selectedProperty, setSelectedProperty] = useState(
     item?.propertyId ?? propertyId ?? "",
@@ -77,35 +79,37 @@ function ItemForm({
   }
   return (
     <Modal
-      title={item ? "Edit inventory item" : "Add an inventory item"}
+      title={item ? t("Edit inventory item") : t("Add an inventory item")}
       onClose={() => {
         if (!busy && !uploadBusy) onClose();
       }}
     >
       <form onSubmit={submit}>
         <div className="form-grid two-columns">
-          <Field label="Item name">
+          <Field label={t("Item name")}>
             <input
               name="name"
               className="input"
-              placeholder="e.g. Three-seat sofa"
+              placeholder={t("e.g. Three-seat sofa")}
               defaultValue={item?.name}
               required
               maxLength={100}
             />
           </Field>
-          <Field label="Category">
+          <Field label={t("Category")}>
             <select
               className="input"
               name="category"
               defaultValue={item?.category ?? "Furniture"}
             >
               {CATEGORIES.map((category) => (
-                <option key={category}>{category}</option>
+                <option key={category} value={category}>
+                  {t(category)}
+                </option>
               ))}
             </select>
           </Field>
-          <Field label="Property">
+          <Field label={t("Property")}>
             <select
               className="input"
               required
@@ -121,7 +125,7 @@ function ItemForm({
                 setSelectedProperty(e.target.value);
               }}
             >
-              <option value="">Select property</option>
+              <option value="">{t("Select property")}</option>
               {data.properties
                 .filter((p) => !p.archived)
                 .map((p) => (
@@ -131,7 +135,7 @@ function ItemForm({
                 ))}
             </select>
           </Field>
-          <Field label="Room">
+          <Field label={t("Room")}>
             <select
               className="input"
               name="roomId"
@@ -139,7 +143,7 @@ function ItemForm({
               defaultValue={item?.roomId ?? ""}
               required
             >
-              <option value="">Select room</option>
+              <option value="">{t("Select room")}</option>
               {rooms.map((room) => (
                 <option key={room.id} value={room.id}>
                   {room.name}
@@ -147,10 +151,10 @@ function ItemForm({
               ))}
             </select>
             {selectedProperty && !rooms.length && (
-              <small>Add a room in this property first.</small>
+              <small>{t("Add a room in this property first.")}</small>
             )}
           </Field>
-          <Field label="Quantity">
+          <Field label={t("Quantity")}>
             <input
               className="input"
               type="number"
@@ -162,20 +166,22 @@ function ItemForm({
               required
             />
           </Field>
-          <Field label="Condition">
+          <Field label={t("Condition")}>
             <select
               name="condition"
               className="input"
               defaultValue={item?.condition ?? "Good"}
             >
               {CONDITIONS.map((condition) => (
-                <option key={condition}>{condition}</option>
+                <option key={condition} value={condition}>
+                  {t(condition)}
+                </option>
               ))}
             </select>
           </Field>
           <Field
-            label="Estimated value (optional)"
-            hint="Use one currency consistently across your workspace."
+            label={t("Estimated value (optional)")}
+            hint={t("Use one currency consistently across your workspace.")}
           >
             <input
               className="input"
@@ -187,20 +193,22 @@ function ItemForm({
               placeholder="0.00"
             />
           </Field>
-          <Field label="Description / condition notes">
+          <Field label={t("Description / condition notes")}>
             <textarea
               className="input"
               name="description"
               rows={3}
               maxLength={2000}
               defaultValue={item?.description}
-              placeholder="Brand, model, or details worth recording"
+              placeholder={t("Brand, model, or details worth recording")}
             />
           </Field>
         </div>
         <div className="form-section">
-          <h3>Item photos</h3>
-          <p className="text-muted">Capture the item and any existing wear.</p>
+          <h3>{t("Item photos")}</h3>
+          <p className="text-muted">
+            {t("Capture the item and any existing wear.")}
+          </p>
           <PhotoPicker
             photos={photos}
             onChange={setPhotos}
@@ -217,10 +225,10 @@ function ItemForm({
             onClick={onClose}
             disabled={busy || uploadBusy}
           >
-            Cancel
+            {t("Cancel")}
           </Button>
           <Button disabled={busy || uploadBusy || !rooms.length}>
-            {busy ? "Saving…" : item ? "Save changes" : "Add item"}
+            {busy ? t("Saving…") : item ? t("Save changes") : t("Add item")}
           </Button>
         </div>
       </form>
@@ -234,6 +242,7 @@ export default function InventoryView({
   propertyId?: string;
   compact?: boolean;
 }) {
+  const { t } = useI18n();
   const { data, profile, notify, loading } = useWorkspace();
   const [search, setSearch] = useState("");
   const [room, setRoom] = useState("");
@@ -280,7 +289,7 @@ export default function InventoryView({
   const add = landlord && (
     <Button onClick={() => setEditing("new")}>
       <Plus size={17} />
-      Add item
+      {t("Add item")}
     </Button>
   );
   return (
@@ -288,21 +297,25 @@ export default function InventoryView({
       {compact ? (
         <div className="section-heading">
           <div>
-            <h2>Property inventory</h2>
+            <h2>{t("Property inventory")}</h2>
             <p className="text-muted">
-              Every item, with its current condition.
+              {t("Every item, with its current condition.")}
             </p>
           </div>
           {add}
         </div>
       ) : (
         <PageHeading
-          eyebrow={landlord ? "KNOW WHAT’S INSIDE" : "YOUR HOME, DOCUMENTED"}
-          title="Inventory"
+          eyebrow={
+            landlord ? t("KNOW WHAT’S INSIDE") : t("YOUR HOME, DOCUMENTED")
+          }
+          title={t("Inventory")}
           description={
             landlord
-              ? "A clear record of everything your properties provide."
-              : "Browse the items in your assigned property. Past conditions are in Inspections."
+              ? t("A clear record of everything your properties provide.")
+              : t(
+                  "Browse the items in your assigned property. Past conditions are in Inspections.",
+                )
           }
           action={add}
         />
@@ -312,8 +325,8 @@ export default function InventoryView({
           <Search size={16} />
           <input
             className="input"
-            placeholder="Search items…"
-            aria-label="Search items"
+            placeholder={t("Search items…")}
+            aria-label={t("Search items")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -321,14 +334,14 @@ export default function InventoryView({
         {!propertyId && (
           <select
             className="input"
-            aria-label="Filter by property"
+            aria-label={t("Filter by property")}
             value={propertyFilter}
             onChange={(e) => {
               setPropertyFilter(e.target.value);
               setRoom("");
             }}
           >
-            <option value="">All properties</option>
+            <option value="">{t("All properties")}</option>
             {data.properties
               .filter((p) => !p.archived)
               .map((p) => (
@@ -340,11 +353,11 @@ export default function InventoryView({
         )}
         <select
           className="input"
-          aria-label="Filter by room"
+          aria-label={t("Filter by room")}
           value={room}
           onChange={(e) => setRoom(e.target.value)}
         >
-          <option value="">All rooms</option>
+          <option value="">{t("All rooms")}</option>
           {data.rooms
             .filter(
               (r) =>
@@ -359,48 +372,52 @@ export default function InventoryView({
         </select>
         <select
           className="input"
-          aria-label="Filter by category"
+          aria-label={t("Filter by category")}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="">All categories</option>
+          <option value="">{t("All categories")}</option>
           {CATEGORIES.map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c} value={c}>
+              {t(c)}
+            </option>
           ))}
         </select>
         <select
           className="input"
-          aria-label="Filter by condition"
+          aria-label={t("Filter by condition")}
           value={condition}
           onChange={(e) => setCondition(e.target.value)}
         >
-          <option value="">All conditions</option>
+          <option value="">{t("All conditions")}</option>
           {CONDITIONS.map((c) => (
-            <option key={c}>{c}</option>
+            <option key={c} value={c}>
+              {t(c)}
+            </option>
           ))}
         </select>
       </div>
       <div className="card inventory-card">
         <div className="table-summary">
           <span>
-            <strong>{items.length}</strong> inventory records ·{" "}
-            {items.reduce((sum, item) => sum + item.quantity, 0)} individual
-            items
+            <strong>{items.length}</strong> {t("inventory records ·")}{" "}
+            {items.reduce((sum, item) => sum + item.quantity, 0)}{" "}
+            {t("individual items")}
           </span>
-          <span className="text-muted">Current condition</span>
+          <span className="text-muted">{t("Current condition")}</span>
         </div>
         {items.length ? (
           <div className="table-wrap">
             <table className="data-table inventory-table">
               <thead>
                 <tr>
-                  <th>Item</th>
-                  <th>Property / room</th>
-                  <th>Category</th>
-                  <th>Qty</th>
-                  <th>Condition</th>
+                  <th>{t("Item")}</th>
+                  <th>{t("Property / room")}</th>
+                  <th>{t("Category")}</th>
+                  <th>{t("Qty")}</th>
+                  <th>{t("Condition")}</th>
                   <th>
-                    <span className="sr-only">Actions</span>
+                    <span className="sr-only">{t("Actions")}</span>
                   </th>
                 </tr>
               </thead>
@@ -423,8 +440,13 @@ export default function InventoryView({
                           <strong>{item.name}</strong>
                           <small>
                             {item.photos.length
-                              ? `${item.photos.length} photo${item.photos.length > 1 ? "s" : ""}`
-                              : "No photos yet"}
+                              ? t(
+                                  item.photos.length > 1
+                                    ? "{count} photos"
+                                    : "{count} photo",
+                                  { count: item.photos.length },
+                                )
+                              : t("No photos yet")}
                           </small>
                         </span>
                       </button>
@@ -432,33 +454,34 @@ export default function InventoryView({
                     <td>
                       <span>
                         {data.properties.find((p) => p.id === item.propertyId)
-                          ?.name ?? "Previous property"}
+                          ?.name ?? t("Previous property")}
                       </span>
                       <small>
                         {data.rooms.find((r) => r.id === item.roomId)?.name ??
-                          "Archived room"}
+                          t("Archived room")}
                       </small>
                     </td>
                     <td>
-                      <span className="text-muted">{item.category}</span>
+                      <span className="text-muted">{t(item.category)}</span>
                     </td>
                     <td>{item.quantity}</td>
                     <td>
                       <Badge tone={conditionTone(item.condition)}>
-                        {item.condition}
+                        {t(item.condition)}
                       </Badge>
                     </td>
                     <td>
                       <Button
                         variant="ghost"
-                        aria-label={
-                          landlord ? `Edit ${item.name}` : `View ${item.name}`
-                        }
+                        aria-label={t(
+                          landlord ? "Edit {name}" : "View {name}",
+                          { name: item.name },
+                        )}
                         onClick={() =>
                           landlord ? setEditing(item) : setDetail(item)
                         }
                       >
-                        {landlord ? <Pencil size={16} /> : "View"}
+                        {landlord ? <Pencil size={16} /> : t("View")}
                       </Button>
                     </td>
                   </tr>
@@ -472,21 +495,27 @@ export default function InventoryView({
               icon={Package}
               title={
                 search || propertyFilter || room || category || condition
-                  ? "No items match your filters"
-                  : "A clear record starts here"
+                  ? t("No items match your filters")
+                  : t("A clear record starts here")
               }
               description={
                 search || propertyFilter || room || category || condition
-                  ? "Try another search or change the filters to find your items."
+                  ? t(
+                      "Try another search or change the filters to find your items.",
+                    )
                   : landlord
-                    ? "Add rooms to a property, then record its furniture, appliances, and household items."
-                    : "Your landlord’s inventory will appear here when your tenancy is linked."
+                    ? t(
+                        "Add rooms to a property, then record its furniture, appliances, and household items.",
+                      )
+                    : t(
+                        "Your landlord’s inventory will appear here when your tenancy is linked.",
+                      )
               }
               action={
                 landlord && (
                   <Button onClick={() => setEditing("new")}>
                     <Plus size={17} />
-                    Add item
+                    {t("Add item")}
                   </Button>
                 )
               }
@@ -505,23 +534,26 @@ export default function InventoryView({
         <Modal title={currentDetail.name} onClose={() => setDetail(null)}>
           <div className="detail-meta">
             <Badge tone={conditionTone(currentDetail.condition)}>
-              {currentDetail.condition}
+              {t(currentDetail.condition)}
             </Badge>
-            <Badge>{currentDetail.category}</Badge>
-            <span>Quantity: {currentDetail.quantity}</span>
+            <Badge>{t(currentDetail.category)}</Badge>
+            <span>
+              {t("Quantity:")} {currentDetail.quantity}
+            </span>
           </div>
-          <p>{currentDetail.description || "No description recorded."}</p>
+          <p>{currentDetail.description || t("No description recorded.")}</p>
           <dl className="detail-list">
-            <dt>Room</dt>
+            <dt>{t("Room")}</dt>
             <dd>
               {data.rooms.find((r) => r.id === currentDetail.roomId)?.name ??
-                "Archived room"}
+                t("Archived room")}
             </dd>
-            <dt>Estimated value</dt>
+            <dt>{t("Estimated value")}</dt>
             <dd>
-              {currentDetail.estimatedValue?.toLocaleString() ?? "Not recorded"}
+              {currentDetail.estimatedValue?.toLocaleString() ??
+                t("Not recorded")}
             </dd>
-            <dt>Last updated</dt>
+            <dt>{t("Last updated")}</dt>
             <dd>{formatDate(currentDetail.updatedAt)}</dd>
           </dl>
           <PhotoPicker
@@ -540,7 +572,7 @@ export default function InventoryView({
                 }}
               >
                 <Archive size={16} />
-                Delete item
+                {t("Delete item")}
               </Button>
               <Button
                 onClick={() => {
@@ -549,7 +581,7 @@ export default function InventoryView({
                 }}
               >
                 <Pencil size={16} />
-                Edit item
+                {t("Edit item")}
               </Button>
             </div>
           )}
@@ -557,15 +589,16 @@ export default function InventoryView({
       )}
       {removing && (
         <Modal
-          title="Remove this item?"
+          title={t("Remove this item?")}
           onClose={() => {
             if (!busy) setRemoving(null);
           }}
         >
           <p>
-            <strong>{removing.name}</strong> will be archived and removed from
-            the live inventory. Its existing inspection snapshots and photos
-            will be retained.
+            <strong>{removing.name}</strong>{" "}
+            {t(
+              "will be archived and removed from the live inventory. Its existing inspection snapshots and photos will be retained.",
+            )}
           </p>
           <ErrorMessage message={error} />
           <div className="form-actions">
@@ -574,10 +607,10 @@ export default function InventoryView({
               onClick={() => setRemoving(null)}
               disabled={busy}
             >
-              Keep item
+              {t("Keep item")}
             </Button>
             <Button variant="danger" disabled={busy} onClick={remove}>
-              {busy ? "Removing…" : "Delete item"}
+              {busy ? t("Removing…") : t("Delete item")}
             </Button>
           </div>
         </Modal>

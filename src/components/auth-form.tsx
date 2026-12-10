@@ -16,7 +16,10 @@ import type { Role } from "@/lib/types";
 import { useAuth } from "./auth-provider";
 import { Button, ErrorMessage, Field } from "./ui";
 import { SetupScreen } from "./setup-screen";
+import { LanguageSwitcher } from "./language-switcher";
+import { useI18n } from "@/lib/i18n";
 export function AuthForm() {
+  const { t } = useI18n();
   const { user, profile, loading } = useAuth();
   const router = useRouter();
   const [register, setRegister] = useState(false);
@@ -100,39 +103,41 @@ export function AuthForm() {
           <KeyRound /> keyline
         </div>
         <div>
-          <p className="eyebrow">RENTAL INVENTORY, MADE CLEAR</p>
+          <p className="eyebrow">{t("RENTAL INVENTORY, MADE CLEAR")}</p>
           <h1>
-            Good records.
+            {t("Good records.")}
             <br />
-            Better handovers.
+            {t("Better handovers.")}
           </h1>
           <p>
-            Keep every room, every item, and every condition in one place. A
-            little clarity goes a long way.
+            {t(
+              "Keep every room, every item, and every condition in one place. A little clarity goes a long way.",
+            )}
           </p>
           <div className="auth-illustration">
             <div className="illustration-window" />
             <div className="illustration-plant" />
             <div className="illustration-sofa" />
             <span>
-              <ShieldCheck size={18} /> Everything accounted for
+              <ShieldCheck size={18} /> {t("Everything accounted for")}
             </span>
           </div>
         </div>
-        <small>Built for landlords. Shared with tenants.</small>
+        <small>{t("Built for landlords. Shared with tenants.")}</small>
       </section>
       <section className="auth-form-panel">
         <form onSubmit={submit} className="auth-form">
-          <p className="eyebrow">YOUR PROPERTY WORKSPACE</p>
-          <h2>{register ? "Make yourself at home." : "Welcome back."}</h2>
+          <LanguageSwitcher className="auth-language" />
+          <p className="eyebrow">{t("YOUR PROPERTY WORKSPACE")}</p>
+          <h2>{register ? t("Make yourself at home.") : t("Welcome back.")}</h2>
           <p className="text-muted">
             {register
-              ? "Create an account to start keeping a clearer record."
-              : "Sign in to pick up where you left off."}
+              ? t("Create an account to start keeping a clearer record.")
+              : t("Sign in to pick up where you left off.")}
           </p>
           {register && (
             <>
-              <Field label="Your name">
+              <Field label={t("Your name")}>
                 <input
                   className="input"
                   name="name"
@@ -141,32 +146,32 @@ export function AuthForm() {
                   required
                 />
               </Field>
-              <Field label="I am a">
+              <Field label={t("I am a")}>
                 <select
                   className="input"
                   value={role}
                   onChange={(e) => setRole(e.target.value as Role)}
                 >
-                  <option value="landlord">Landlord</option>
-                  <option value="tenant">Tenant</option>
+                  <option value="landlord">{t("Landlord")}</option>
+                  <option value="tenant">{t("Tenant")}</option>
                 </select>
               </Field>
             </>
           )}
-          <Field label="Email address">
+          <Field label={t("Email address")}>
             <input
               className="input"
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={t("you@example.com")}
               required
             />
           </Field>
           <Field
-            label="Password"
-            hint={register ? "At least 8 characters" : undefined}
+            label={t("Password")}
+            hint={register ? t("At least 8 characters") : undefined}
           >
             <input
               className="input"
@@ -178,9 +183,13 @@ export function AuthForm() {
             />
           </Field>
           <ErrorMessage message={error} />
-          {message && <p role="status">{message}</p>}
+          {message && <p role="status">{t(message)}</p>}
           <Button type="submit" disabled={busy}>
-            {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
+            {busy
+              ? t("Please wait…")
+              : register
+                ? t("Create account")
+                : t("Sign in")}
             <ArrowRight size={17} />
           </Button>
           {!register && (
@@ -190,11 +199,11 @@ export function AuthForm() {
               disabled={busy}
               onClick={resetPassword}
             >
-              Forgot password?
+              {t("Forgot password?")}
             </Button>
           )}
           <p className="auth-switch">
-            {register ? "Already have an account?" : "New to Keyline?"}{" "}
+            {register ? t("Already have an account?") : t("New to Keyline?")}{" "}
             <button
               type="button"
               onClick={() => {
@@ -203,11 +212,13 @@ export function AuthForm() {
                 setMessage("");
               }}
             >
-              {register ? "Sign in" : "Create an account"}
+              {register ? t("Sign in") : t("Create an account")}
             </button>
           </p>
           <small className="text-muted">
-            Tenant access is linked to the verified email on your tenancy.
+            {t(
+              "Tenant access is linked to the verified email on your tenancy.",
+            )}
           </small>
         </form>
       </section>
