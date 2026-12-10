@@ -111,17 +111,17 @@ export function InspectionDetail({
         ))}
       </div>
       {inspection.confirmed && (
-        <p className="mt-5 text-sm text-teal-700 flex items-center gap-2">
+        <p className="mt-5 text-sm text-[var(--accent)] flex items-center gap-2">
           <CheckCircle2 size={17} /> {t("Tenant confirmed on")}{" "}
           {formatDate(inspection.confirmedAt)}
         </p>
       )}
       {canConfirm && (
-        <div className="rounded-xl bg-teal-50 p-4 mt-5">
-          <h3 className="font-semibold text-teal-900">
+        <div className="rounded-xl bg-[var(--accent-soft)] p-4 mt-5">
+          <h3 className="font-semibold text-[var(--accent-strong)]">
             {t("Review your check-in record")}
           </h3>
-          <p className="text-sm text-teal-800 mt-1">
+          <p className="text-sm text-[var(--accent-strong)] mt-1">
             {t(
               "Confirm after reviewing the recorded conditions and photos. Contact your landlord about any differences before confirming.",
             )}

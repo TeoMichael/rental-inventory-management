@@ -1,4 +1,5 @@
 "use client";
+import { BrandMark } from "@/components/brand-mark";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -11,7 +12,6 @@ import {
   Package,
   Users,
   Wrench,
-  KeyRound,
   LogOut,
   Menu,
   X,
@@ -65,7 +65,7 @@ function WorkspaceFrame({ children }: { children: ReactNode }) {
           className="brand"
           onClick={() => setOpen(false)}
         >
-          <KeyRound size={28} />
+          <BrandMark size={30} />
           keyline<span className="brand-dot">.</span>
         </Link>
         <button

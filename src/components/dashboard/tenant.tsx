@@ -147,7 +147,7 @@ export function TenantDashboard() {
                 {t("Current and upcoming rental agreements.")}
               </p>
             </div>
-            <CalendarDays size={19} className="text-[#9ca78f]" />
+            <CalendarDays size={19} className="text-[var(--subtle)]" />
           </div>
           {current.length ? (
             <div className="space-y-4">
@@ -158,7 +158,7 @@ export function TenantDashboard() {
                 return (
                   <article
                     key={tenancy.id}
-                    className="rounded-xl border border-[#e4e9df] p-4"
+                    className="rounded-xl border border-[var(--line)] p-4"
                   >
                     <div className="flex gap-3 justify-between items-start">
                       <div className="min-w-0">
@@ -230,7 +230,7 @@ export function TenantDashboard() {
                 href="/inspections"
                 className="activity-row"
               >
-                <span className="rounded-lg bg-[#eef3e9] text-[#789269] p-2 shrink-0">
+                <span className="rounded-lg bg-[var(--accent-soft)] text-[var(--accent)] p-2 shrink-0">
                   <ClipboardCheck size={19} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -242,11 +242,14 @@ export function TenantDashboard() {
                     {formatDate(inspection.inspectedAt)}
                   </p>
                 </div>
-                <ArrowRight size={16} className="text-[#97a68b] shrink-0" />
+                <ArrowRight
+                  size={16}
+                  className="text-[var(--subtle)] shrink-0"
+                />
               </Link>
             ))}
             {!pending.length && !loading && (
-              <p className="flex gap-2 items-center text-sm text-[#64805d] mb-4">
+              <p className="flex gap-2 items-center text-sm text-[var(--success)] mb-4">
                 <CheckCircle2 size={17} />{" "}
                 {t("No check-ins awaiting confirmation.")}
               </p>
@@ -290,7 +293,7 @@ export function TenantDashboard() {
             {reports.length
               ? reports.slice(0, 3).map((report) => (
                   <Link key={report.id} href="/damage" className="activity-row">
-                    <span className="rounded-lg bg-[#fbf1e9] p-2 text-[#b0815d] shrink-0">
+                    <span className="rounded-lg bg-[var(--warning-soft)] p-2 text-[var(--warning)] shrink-0">
                       <Wrench size={17} />
                     </span>
                     <div className="min-w-0 flex-1">

@@ -1,10 +1,5 @@
-import {
-  ArrowUpRight,
-  House,
-  KeyRound,
-  ShieldCheck,
-  Terminal,
-} from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { ArrowUpRight, House, ShieldCheck, Terminal } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "./language-switcher";
 export function SetupScreen() {
@@ -12,7 +7,7 @@ export function SetupScreen() {
   return (
     <main className="setup-screen">
       <div className="setup-brand">
-        <KeyRound size={26} /> keyline<span>{t("RENTAL INVENTORY")}</span>
+        <BrandMark size={28} /> keyline<span>{t("RENTAL INVENTORY")}</span>
         <LanguageSwitcher className="ml-auto" />
       </div>
       <div className="setup-grid">
