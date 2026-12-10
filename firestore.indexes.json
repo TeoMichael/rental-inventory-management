@@ -15,6 +15,39 @@
         { "fieldPath": "propertyId", "order": "ASCENDING" },
         { "fieldPath": "archived", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "items",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ownerId", "order": "ASCENDING" },
+        { "fieldPath": "roomId", "order": "ASCENDING" },
+        { "fieldPath": "archived", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "tenancies",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ownerId", "order": "ASCENDING" },
+        { "fieldPath": "propertyId", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "inspectionItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "ownerId", "order": "ASCENDING" },
+        { "fieldPath": "inspectionId", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "inspectionItems",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "tenantEmail", "order": "ASCENDING" },
+        { "fieldPath": "inspectionId", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [

@@ -69,7 +69,7 @@ export function PhotoPicker({
             className={`button secondary ${busy || !propertyId ? "disabled" : ""}`}
           >
             <ImagePlus size={17} />
-            {busy ? "Uploading…" : "Add photos"}
+            {busy ? "Preparing and uploading…" : "Add photos"}
             <input
               type="file"
               className="sr-only"
@@ -100,7 +100,7 @@ export function PhotoPicker({
             />
           </label>
           <small className="text-muted">
-            JPG, PNG or WebP · up to 8 MB each
+            JPG, PNG or WebP · resized automatically before upload
           </small>
         </div>
       )}

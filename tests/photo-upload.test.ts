@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 import { POST } from "../src/app/api/photos/route";
+import { resetUploadRateLimit } from "../src/lib/server/photo-upload";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const PROJECT = "test-rental-project";
@@ -146,6 +147,7 @@ function imageRequests() {
 }
 
 beforeEach(() => {
+  resetUploadRateLimit();
   vi.stubEnv("NEXT_PUBLIC_FIREBASE_API_KEY", "test-api-key");
   vi.stubEnv("NEXT_PUBLIC_FIREBASE_PROJECT_ID", PROJECT);
   vi.stubEnv("IMAGEKIT_PRIVATE_KEY", PRIVATE_KEY);
@@ -562,6 +564,29 @@ describe("binary upload boundaries and retention", () => {
       expect(imageRequests()).toHaveLength(1);
     },
   );
+
+  it("limits uploads per account and reports when to retry", async () => {
+    for (let index = 0; index < 60; index++)
+      expect((await POST(request())).status).toBe(200);
+    const limited = await POST(request());
+    expect(limited.status).toBe(429);
+    expect(Number(limited.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect((await limited.json()).error).toMatch(/Too many photos/);
+    expect(imageRequests()).toHaveLength(60);
+    tenant();
+    expect(
+      (await POST(request({ query: "propertyId=property-1&tenancyId=tenancy-1" })))
+        .status,
+    ).toBe(200);
+  });
+
+  it("does not count requests that fail authorization", async () => {
+    state.accountStatus = 401;
+    for (let index = 0; index < 61; index++)
+      expect((await POST(request())).status).toBe(401);
+    state.accountStatus = 200;
+    expect((await POST(request())).status).toBe(200);
+  });
 
   it("fails closed when the private server configuration is missing", async () => {
     vi.stubEnv("IMAGEKIT_PRIVATE_KEY", "");

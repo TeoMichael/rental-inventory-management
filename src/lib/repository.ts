@@ -29,8 +29,10 @@ import {
   type Tenancy,
   type TenancyInput,
 } from "./types";
+import { preparePhotos } from "./image-compress";
 import {
   MAX_INSPECTION_ITEMS,
+  MAX_PHOTOS,
   normalizeEmail,
   validateDamage,
   validateDamageUpdate,
@@ -164,11 +166,14 @@ async function archive(
     if (key === "properties") {
       // Tenancy saves write this property too, so simultaneous grants force a retry.
       const entries = await getDocs(
-        query(collection(db, "tenancies"), where("ownerId", "==", profile.id)),
+        query(
+          collection(db, "tenancies"),
+          where("ownerId", "==", profile.id),
+          where("propertyId", "==", value.id),
+        ),
       );
       for (const entry of entries.docs.filter(
         (entry) =>
-          entry.data().propertyId === value.id &&
           !entry.data().archived &&
           ["Upcoming", "Active"].includes(entry.data().status),
       )) {
@@ -188,11 +193,14 @@ async function archive(
     if (key === "rooms") {
       // The parent room is always read by item writes, so concurrent changes retry safely.
       const entries = await getDocs(
-        query(collection(db, "items"), where("ownerId", "==", profile.id)),
+        query(
+          collection(db, "items"),
+          where("ownerId", "==", profile.id),
+          where("roomId", "==", value.id),
+          where("archived", "==", false),
+        ),
       );
-      for (const entry of entries.docs.filter(
-        (entry) => entry.data().roomId === value.id && !entry.data().archived,
-      )) {
+      for (const entry of entries.docs) {
         const item = record<Item>(await transaction.get(entry.ref), "Item");
         if (item.roomId === value.id && !item.archived)
           throw new Error(
@@ -235,6 +243,9 @@ export async function uploadPhotos(
   files: File[],
 ): Promise<Photo[]> {
   requireSession(profile);
+  // Resize and strip metadata in the browser first: it keeps uploads within the
+  // free ImageKit storage and Render bandwidth quotas and speeds up mobile uploads.
+  files = files.length > MAX_PHOTOS ? files : await preparePhotos(files);
   validatePhotoFiles(files);
   const { db, auth } = getFirebase();
   const property = record<Property>(
@@ -353,13 +364,15 @@ export async function saveTenancy(
     // Every tenancy change writes its parent property. That serializes membership updates,
     // including a simultaneous new tenancy that was not yet in this query's result.
     const entries = await getDocs(
-      query(collection(db, "tenancies"), where("ownerId", "==", profile.id)),
+      query(
+        collection(db, "tenancies"),
+        where("ownerId", "==", profile.id),
+        where("propertyId", "==", values.propertyId),
+      ),
     );
     const emails = new Set<string>();
     for (const entry of entries.docs.filter(
-      (entry) =>
-        entry.id !== reference.id &&
-        entry.data().propertyId === values.propertyId,
+      (entry) => entry.id !== reference.id,
     )) {
       const tenancy = record<Tenancy>(
         await transaction.get(entry.ref),

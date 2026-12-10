@@ -29,6 +29,10 @@ import {
   saveTenancy,
   subscribeWorkspace,
 } from "../src/lib/repository";
+import {
+  clearInspectionItemCache,
+  loadInspectionItems,
+} from "../src/lib/inspection-items";
 
 type TestReference = { path: string; id: string };
 type TestFilter = { field: string; operator: string; value: unknown };
@@ -885,5 +889,51 @@ describe("service data integrity with atomic transaction doubles", () => {
     const snapshot = harness.records.get(`inspectionItems/${id}_item-1`)!;
     expect(snapshot.inspectedAt).toBe(parent.inspectedAt);
     expect(snapshot.createdAt).toBe(parent.createdAt);
+  });
+});
+
+describe("inspection snapshots load on demand", () => {
+  beforeEach(() => {
+    clearInspectionItemCache();
+  });
+
+  function snapshotRow(id: string, values: Record<string, unknown>) {
+    seed(`inspectionItems/${id}`, {
+      id,
+      ownerId: owner.id,
+      tenantEmail: tenantProfile.email,
+      inspectionId: "lazy-1_check-in",
+      ...values,
+    });
+  }
+
+  it("loads only one inspection's rows for the owner and caches them", async () => {
+    harness.services.auth.currentUser = {
+      uid: owner.id,
+      email: owner.email,
+      emailVerified: true,
+    };
+    snapshotRow("lazy-1_check-in_item-1", {});
+    snapshotRow("lazy-2_check-in_item-1", { inspectionId: "lazy-2_check-in" });
+    snapshotRow("lazy-1_check-in_item-x", { ownerId: "another-owner" });
+    const rows = await loadInspectionItems(owner, "lazy-1_check-in");
+    expect(rows.map((row) => row.id)).toEqual(["lazy-1_check-in_item-1"]);
+    harness.records.delete("inspectionItems/lazy-1_check-in_item-1");
+    expect(await loadInspectionItems(owner, "lazy-1_check-in")).toHaveLength(1);
+  });
+
+  it("filters a tenant's query by their email", async () => {
+    harness.services.auth.currentUser = {
+      uid: tenantProfile.id,
+      email: tenantProfile.email,
+      emailVerified: true,
+    };
+    snapshotRow("lazy-3_check-in_item-1", { inspectionId: "lazy-3_check-in" });
+    snapshotRow("lazy-3_check-in_item-2", {
+      inspectionId: "lazy-3_check-in",
+      tenantEmail: "someone@example.com",
+    });
+    const rows = await loadInspectionItems(tenantProfile, "lazy-3_check-in");
+    expect(rows.map((row) => row.id)).toEqual(["lazy-3_check-in_item-1"]);
   });
 });

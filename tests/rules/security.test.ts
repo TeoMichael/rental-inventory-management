@@ -1006,3 +1006,74 @@ describe("image storage", () => {
     );
   });
 });
+
+describe("narrow application queries", () => {
+  it("allows the owner's narrowed archive and tenancy queries only for their own records", async () => {
+    const db = ownerDb();
+    await assertSucceeds(
+      db
+        .collection("items")
+        .where("ownerId", "==", "owner-a")
+        .where("roomId", "==", "room-a")
+        .where("archived", "==", false)
+        .get(),
+    );
+    await assertSucceeds(
+      db
+        .collection("tenancies")
+        .where("ownerId", "==", "owner-a")
+        .where("propertyId", "==", "property-a")
+        .get(),
+    );
+    await assertFails(
+      db
+        .collection("items")
+        .where("ownerId", "==", "owner-b")
+        .where("roomId", "==", "room-b")
+        .where("archived", "==", false)
+        .get(),
+    );
+    await assertFails(
+      db.collection("tenancies").where("propertyId", "==", "property-a").get(),
+    );
+  });
+
+  it("loads one inspection's snapshots for the owner and the assigned tenant only", async () => {
+    await createHandover();
+    const inspectionId = "tenancy-a_check-in";
+    const owned = await assertSucceeds(
+      ownerDb()
+        .collection("inspectionItems")
+        .where("ownerId", "==", "owner-a")
+        .where("inspectionId", "==", inspectionId)
+        .get(),
+    );
+    expect(owned.size).toBe(1);
+    const tenantRows = await assertSucceeds(
+      tenantDb()
+        .collection("inspectionItems")
+        .where("tenantEmail", "==", tenantEmail)
+        .where("inspectionId", "==", inspectionId)
+        .get(),
+    );
+    expect(tenantRows.size).toBe(1);
+    await assertFails(
+      ownerDb()
+        .collection("inspectionItems")
+        .where("inspectionId", "==", inspectionId)
+        .get(),
+    );
+    await assertFails(
+      environment
+        .authenticatedContext("outsider", {
+          email: "outsider@example.com",
+          email_verified: true,
+        })
+        .firestore()
+        .collection("inspectionItems")
+        .where("tenantEmail", "==", tenantEmail)
+        .where("inspectionId", "==", inspectionId)
+        .get(),
+    );
+  });
+});

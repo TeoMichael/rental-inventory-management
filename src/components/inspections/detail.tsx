@@ -8,6 +8,7 @@ import { conditionTone, formatDate, friendlyError } from "@/lib/format";
 import { confirmInspection } from "@/lib/repository";
 import type { Inspection } from "@/lib/types";
 import { PhotoStrip } from "./photo-strip";
+import { useInspectionItems } from "./use-inspection-items";
 
 export function InspectionDetail({
   inspection,
@@ -19,13 +20,12 @@ export function InspectionDetail({
   const { profile, data, notify } = useWorkspace();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const items = data.inspectionItems
-    .filter((item) => item.inspectionId === inspection.id)
-    .sort(
-      (a, b) =>
-        a.roomName.localeCompare(b.roomName) ||
-        a.itemName.localeCompare(b.itemName),
-    );
+  const snapshots = useInspectionItems([inspection.id]);
+  const items = [...snapshots.items].sort(
+    (a, b) =>
+      a.roomName.localeCompare(b.roomName) ||
+      a.itemName.localeCompare(b.itemName),
+  );
   const canConfirm =
     profile.role === "tenant" &&
     inspection.tenantEmail === profile.email.toLowerCase() &&
@@ -62,7 +62,8 @@ export function InspectionDetail({
             )?.name ?? "Previous property"}
           </strong>
           <p className="text-muted text-sm mt-1">
-            Recorded {formatDate(inspection.inspectedAt)} · {items.length} items
+            Recorded {formatDate(inspection.inspectedAt)} ·{" "}
+            {inspection.itemCount} items
           </p>
         </div>
         <Badge tone={inspection.confirmed ? "green" : "neutral"}>
@@ -70,6 +71,17 @@ export function InspectionDetail({
         </Badge>
       </div>
       <ErrorMessage message={error} />
+      <ErrorMessage message={snapshots.error} />
+      {snapshots.error && (
+        <Button variant="secondary" onClick={snapshots.retry}>
+          Retry loading items
+        </Button>
+      )}
+      {snapshots.loading && (
+        <p className="text-muted text-sm" role="status">
+          Loading recorded items…
+        </p>
+      )}
       <div className="space-y-4">
         {items.map((item) => (
           <article

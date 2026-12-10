@@ -3,10 +3,18 @@
 import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { useWorkspace } from "@/components/workspace-provider";
-import { Badge, Button, EmptyState, Field, Modal } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  ErrorMessage,
+  Field,
+  Modal,
+} from "@/components/ui";
 import { conditionTone, formatDate } from "@/lib/format";
 import type { InspectionItem } from "@/lib/types";
 import { PhotoStrip } from "./photo-strip";
+import { useInspectionItems } from "./use-inspection-items";
 
 export function Comparison({
   tenancyId: initialTenancyId,
@@ -38,10 +46,14 @@ export function Comparison({
     checkIns.find((inspection) => inspection.id === chosenIn) ?? checkIns[0];
   const checkOut =
     checkOuts.find((inspection) => inspection.id === chosenOut) ?? checkOuts[0];
-  const before = data.inspectionItems.filter(
+  // Only load snapshots once both handovers exist and can be compared.
+  const snapshots = useInspectionItems(
+    checkIn && checkOut ? [checkIn.id, checkOut.id] : [],
+  );
+  const before = snapshots.items.filter(
     (item) => item.inspectionId === checkIn?.id,
   );
-  const after = data.inspectionItems.filter(
+  const after = snapshots.items.filter(
     (item) => item.inspectionId === checkOut?.id,
   );
   const ids = Array.from(
@@ -127,6 +139,17 @@ export function Comparison({
               </select>
             </Field>
           </div>
+          <ErrorMessage message={snapshots.error} />
+          {snapshots.error && (
+            <Button variant="secondary" onClick={snapshots.retry}>
+              Retry loading items
+            </Button>
+          )}
+          {snapshots.loading && (
+            <p className="text-muted text-sm mt-4" role="status">
+              Loading recorded items…
+            </p>
+          )}
           <div className="flex flex-wrap gap-3 justify-between items-center my-5">
             <Badge
               tone={pairs.some((pair) => pair.changed) ? "amber" : "green"}
