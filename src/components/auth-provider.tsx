@@ -11,6 +11,7 @@ import { doc, onSnapshot } from "firebase/firestore";
 import { firebaseConfigured, getFirebase } from "@/lib/firebase";
 import type { Profile } from "@/lib/types";
 import { friendlyError } from "@/lib/format";
+import { endInvalidSession } from "@/lib/session";
 type AuthState = {
   user: User | null;
   profile: Profile | null;
@@ -58,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return;
           }
           setLoading(true);
+          // A rejected restored session signs out, so the login screen
+          // replaces a wait for a profile that can never load.
+          void endInvalidSession(current, () => signOut(auth)).catch((err) => {
+            if (generation === currentGeneration) fail(err);
+          });
           stopProfile = onSnapshot(
             doc(db, "users", current.uid),
             { includeMetadataChanges: true },
