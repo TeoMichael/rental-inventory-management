@@ -1,4 +1,5 @@
 "use client";
+import { BrandMark } from "@/components/brand-mark";
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -9,7 +10,7 @@ import {
   updateProfile,
 } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
-import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { firebaseConfigured, getFirebase } from "@/lib/firebase";
 import { friendlyError } from "@/lib/format";
 import type { Role } from "@/lib/types";
@@ -100,7 +101,7 @@ export function AuthForm() {
     <main className="auth-page">
       <section className="auth-story">
         <div className="brand">
-          <KeyRound /> keyline
+          <BrandMark size={28} /> keyline
         </div>
         <div>
           <p className="eyebrow">{t("RENTAL INVENTORY, MADE CLEAR")}</p>

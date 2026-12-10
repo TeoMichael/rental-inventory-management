@@ -60,7 +60,10 @@ export default function InspectionsView() {
       />
       <div className="card mb-6 flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
         <div className="flex gap-3 items-start">
-          <ClipboardCheck size={23} className="text-teal-600 mt-1 shrink-0" />
+          <ClipboardCheck
+            size={23}
+            className="text-[var(--accent)] mt-1 shrink-0"
+          />
           <div>
             <h2 className="font-semibold">
               {t("Historical records stay intact")}
@@ -138,7 +141,7 @@ export default function InspectionsView() {
             return (
               <article className="card flex flex-col" key={inspection.id}>
                 <div className="flex justify-between items-start gap-2 mb-5">
-                  <span className="rounded-xl bg-teal-50 text-teal-700 p-3">
+                  <span className="rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] p-3">
                     <ClipboardCheck size={22} />
                   </span>
                   <Badge

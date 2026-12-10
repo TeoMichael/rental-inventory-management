@@ -156,8 +156,11 @@ export function LandlordDashboard() {
               {t("Loading outstanding actions…")}
             </p>
           ) : !reports.length && !pending.length ? (
-            <div className="rounded-xl bg-[#f1f6ed] p-5 text-center">
-              <CheckCircle2 className="mx-auto text-[#6c916b] mb-3" size={28} />
+            <div className="rounded-xl bg-[var(--success-soft)] p-5 text-center">
+              <CheckCircle2
+                className="mx-auto text-[var(--success)] mb-3"
+                size={28}
+              />
               <h3 className="font-semibold text-sm">
                 {t("Everything is up to date")}
               </h3>
@@ -169,7 +172,7 @@ export function LandlordDashboard() {
             <>
               {reports.slice(0, 3).map((report) => (
                 <Link href="/damage" key={report.id} className="activity-row">
-                  <span className="rounded-lg bg-[#fbf1e9] p-2 text-[#b0815d] shrink-0">
+                  <span className="rounded-lg bg-[var(--warning-soft)] p-2 text-[var(--warning)] shrink-0">
                     <Wrench size={18} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -200,7 +203,7 @@ export function LandlordDashboard() {
                   key={inspection.id}
                   className="activity-row"
                 >
-                  <span className="rounded-lg bg-[#eef3e9] p-2 text-[#789269] shrink-0">
+                  <span className="rounded-lg bg-[var(--accent-soft)] p-2 text-[var(--accent)] shrink-0">
                     <ClipboardCheck size={18} />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -214,7 +217,10 @@ export function LandlordDashboard() {
                       )?.tenantName ?? inspection.tenantEmail}
                     </p>
                   </div>
-                  <ArrowRight size={16} className="text-[#97a68b] shrink-0" />
+                  <ArrowRight
+                    size={16}
+                    className="text-[var(--subtle)] shrink-0"
+                  />
                 </Link>
               ))}
               {(reports.length > 3 || pending.length > 3) && (
@@ -243,7 +249,7 @@ export function LandlordDashboard() {
                 {t("Latest changes to your saved records.")}
               </p>
             </div>
-            <Clock3 size={19} className="text-[#9ca78f]" />
+            <Clock3 size={19} className="text-[var(--subtle)]" />
           </div>
           <ActivityList entries={activity} loading={loading} />
         </section>

@@ -31,7 +31,7 @@ export function Stat({
   );
   return href ? (
     <Link
-      className="stat-card hover:border-[#afc8a9] transition-colors"
+      className="stat-card hover:border-[var(--accent-border)] transition-colors"
       href={href}
       aria-busy={loading}
     >
@@ -68,7 +68,7 @@ export function ActivityList({
     <div>
       {entries.map(({ id, date, title, detail, href, icon: Icon }) => (
         <Link href={href} className="activity-row" key={id}>
-          <span className="rounded-lg bg-[#f1f5ed] p-2 text-[#8b9d7c] shrink-0">
+          <span className="rounded-lg bg-[var(--accent-soft)] p-2 text-[var(--accent)] shrink-0">
             <Icon size={17} />
           </span>
           <div className="min-w-0 flex-1">
