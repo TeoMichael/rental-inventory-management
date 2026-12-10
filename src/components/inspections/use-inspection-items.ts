@@ -29,11 +29,16 @@ export function useInspectionItems(inspectionIds: (string | undefined)[]) {
     const list = key ? key.split("|") : [];
     Promise.all(list.map((id) => loadInspectionItems(profile, id))).then(
       (groups) => {
-        if (active) setLoaded({ key: requestKey, items: groups.flat(), error: null });
+        if (active)
+          setLoaded({ key: requestKey, items: groups.flat(), error: null });
       },
       (cause) => {
         if (active)
-          setLoaded({ key: requestKey, items: [], error: friendlyError(cause) });
+          setLoaded({
+            key: requestKey,
+            items: [],
+            error: friendlyError(cause),
+          });
       },
     );
     return () => {

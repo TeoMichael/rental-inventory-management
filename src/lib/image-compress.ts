@@ -81,7 +81,9 @@ export async function preparePhotos(files: File[]): Promise<File[]> {
     if (!PHOTO_TYPES.includes(file.type))
       throw new Error("Photos must be JPEG, PNG, or WebP images.");
     if (file.size > MAX_SOURCE_PHOTO_BYTES)
-      throw new Error("Each photo must be no larger than 40 MB before resizing.");
+      throw new Error(
+        "Each photo must be no larger than 40 MB before resizing.",
+      );
   }
   const prepared: File[] = [];
   for (const file of files) prepared.push(await compressPhoto(file));

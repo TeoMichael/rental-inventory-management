@@ -575,8 +575,11 @@ describe("binary upload boundaries and retention", () => {
     expect(imageRequests()).toHaveLength(60);
     tenant();
     expect(
-      (await POST(request({ query: "propertyId=property-1&tenancyId=tenancy-1" })))
-        .status,
+      (
+        await POST(
+          request({ query: "propertyId=property-1&tenancyId=tenancy-1" }),
+        )
+      ).status,
     ).toBe(200);
   });
 
